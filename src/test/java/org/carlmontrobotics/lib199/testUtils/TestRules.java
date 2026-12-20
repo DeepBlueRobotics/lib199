@@ -1,7 +1,7 @@
 package org.carlmontrobotics.lib199.testUtils;
 
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.SimDeviceSim;
 import org.junit.rules.TestRule;
 import org.junit.runner.Description;
 import org.junit.runners.model.Statement;

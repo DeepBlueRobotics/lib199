@@ -1,8 +1,8 @@
 package org.carlmontrobotics.lib199.swerve;
 
 
-import static edu.wpi.first.units.Units.Kilogram;
-import static edu.wpi.first.units.Units.Pounds;
+import static org.wpilib.units.Units.Kilogram;
+import static org.wpilib.units.Units.Pounds;
 
 import java.util.function.Supplier;
 
@@ -14,22 +14,24 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkBaseConfigAccessor;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.util.sendable.SendableRegistry;
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.util.sendable.Sendable;
+import org.wpilib.util.sendable.SendableBuilder;
+import org.wpilib.util.sendable.SendableRegistry;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.MotorControllerType;
 
@@ -74,12 +76,12 @@ public class SwerveModule implements Sendable {
         SparkBaseConfig turnConfig = turnMotorType.createConfig();
         driveConfigAccessor = MotorControllerFactory.getConfigAccessor(drive);
         turnConfigAccessor = MotorControllerFactory.getConfigAccessor(turn);
-        //SmartDashboard.putNumber("Target Angle (deg)", 0.0);
+        //Telemetry.log("Target Angle (deg)", 0.0);
         this.moduleString = type.toString();
         this.timer = new Timer();
         timer.start();
-        // SmartDashboard.putNumber("num periods",1);
-        // SmartDashboard.putNumber("maxOverShootDegree",1);
+        // Telemetry.log("num periods",1);
+        // Telemetry.log("maxOverShootDegree",1);
         this.config = config;
         this.type = type;
         this.drive = drive;
@@ -126,7 +128,7 @@ public class SwerveModule implements Sendable {
         /* offset for 1 relative encoder count */
         drivetoleranceMPerS = (1.0 
             / (double)(driveConfigAccessor.encoder.getCountsPerRevolution()) * drivePositionFactor) 
-            / Units.millisecondsToSeconds(driveConfigAccessor.encoder.getUvwMeasurementPeriod()* driveConfigAccessor.encoder.getUvwAverageDepth());
+            / UnitConversions.millisecondsToSeconds(driveConfigAccessor.encoder.getUvwMeasurementPeriod()* driveConfigAccessor.encoder.getUvwAverageDepth());
         drivePIDController.setTolerance(drivetoleranceMPerS);
 
         //System.out.println("Velocity Constant: " + (positionConstant / 60));
@@ -144,7 +146,7 @@ public class SwerveModule implements Sendable {
         maxTurnVelocityWithoutTippingRps = maxAchievableTurnVelocityRps;
         // Assume accelerating while at limited speed --> 12 = kS + kV * limited speed + kA * acceleration
         // acceleration = (12 - kS - kV * limiedSpeed) / kA
-        turnToleranceRot = Units.degreesToRotations(3 * 360/4096.0); /* degree offset for 3 CANCoder counts */
+        turnToleranceRot = UnitConversions.degreesToRotations(3 * 360/4096.0); /* degree offset for 3 CANCoder counts */
         maxAchievableTurnAccelerationRps2 = 0.5 * turnSimpleMotorFeedforward.maxAchievableAcceleration(12.0, maxAchievableTurnVelocityRps);
 
         turnConstraints = new TrapezoidProfile.Constraints(maxAchievableTurnVelocityRps, maxAchievableTurnAccelerationRps2);
@@ -171,20 +173,20 @@ public class SwerveModule implements Sendable {
 
         this.rollDegSupplier = rollDegSupplier;
         this.pitchDegSupplier = pitchDegSupplier;
-        // SmartDashboard.putNumber(moduleString + " Swerve kS", turnSimpleMotorFeedforward.ks);
-        // SmartDashboard.putNumber(moduleString + " Swerve kV", turnSimpleMotorFeedforward.kv);
-        // SmartDashboard.putNumber(moduleString + " Swerve kA", turnSimpleMotorFeedforward.ka);
+        // Telemetry.log(moduleString + " Swerve kS", turnSimpleMotorFeedforward.ks);
+        // Telemetry.log(moduleString + " Swerve kV", turnSimpleMotorFeedforward.kv);
+        // Telemetry.log(moduleString + " Swerve kA", turnSimpleMotorFeedforward.ka);
 
-        // SmartDashboard.putNumber(moduleString + " Swerve kP", turnPIDController.getP());
-        // SmartDashboard.putNumber(moduleString +" Swerve kD", turnPIDController.getD());
-        // SmartDashboard.putNumber(moduleString + " Swerve Turn Tolerance", turnToleranceRot);
+        // Telemetry.log(moduleString + " Swerve kP", turnPIDController.getP());
+        // Telemetry.log(moduleString +" Swerve kD", turnPIDController.getD());
+        // Telemetry.log(moduleString + " Swerve Turn Tolerance", turnToleranceRot);
 
-        // SmartDashboard.putNumber(moduleString + " Drive kP", drivePIDController.getP());
-        // SmartDashboard.putNumber(moduleString + " Drive kD", drivePIDController.getD());
-        // SmartDashboard.putNumber(moduleString + " Drive kS", forwardSimpleMotorFF.ks);
-        // SmartDashboard.putNumber(moduleString + " Drive kV", forwardSimpleMotorFF.kv);
-        // SmartDashboard.putNumber(moduleString + " Drive kA", forwardSimpleMotorFF.ka);
-        // SmartDashboard.putNumber(moduleString + " Drive Tolerance", turnToleranceRot);
+        // Telemetry.log(moduleString + " Drive kP", drivePIDController.getP());
+        // Telemetry.log(moduleString + " Drive kD", drivePIDController.getD());
+        // Telemetry.log(moduleString + " Drive kS", forwardSimpleMotorFF.ks);
+        // Telemetry.log(moduleString + " Drive kV", forwardSimpleMotorFF.kv);
+        // Telemetry.log(moduleString + " Drive kA", forwardSimpleMotorFF.ka);
+        // Telemetry.log(moduleString + " Drive Tolerance", turnToleranceRot);
 
         // SmartDashboard.putData(this);
 
@@ -218,16 +220,16 @@ public class SwerveModule implements Sendable {
         // Use robot characterization as a simple physical model to account for internal resistance, frcition, etc.
         // Add a PID adjustment for error correction (also "drives" the actual speed to the desired speed)
         double pidVolts = drivePIDController.calculate(actualSpeed, desiredSpeed);
-        // SmartDashboard.putNumber(moduleString + "Actual Speed", actualSpeed);
-        // SmartDashboard.putNumber(moduleString + "Desired Speed", desiredSpeed);
+        // Telemetry.log(moduleString + "Actual Speed", actualSpeed);
+        // Telemetry.log(moduleString + "Desired Speed", desiredSpeed);
         if (drivePIDController.atSetpoint()) {
             pidVolts = 0;
         }
         targetVoltage += pidVolts;
-        // SmartDashboard.putBoolean(moduleString + " is within drive tolerance", drivePIDController.atSetpoint());
-        // SmartDashboard.putNumber(moduleString + " pidVolts", pidVolts);
-        double appliedVoltage = MathUtil.clamp(targetVoltage, -12, 12);
-        // SmartDashboard.putNumber(moduleString + " appliedVoltage", appliedVoltage);
+        // Telemetry.log(moduleString + " is within drive tolerance", drivePIDController.atSetpoint());
+        // Telemetry.log(moduleString + " pidVolts", pidVolts);
+        double appliedVoltage = Math.clamp(targetVoltage, -12, 12);
+        // Telemetry.log(moduleString + " appliedVoltage", appliedVoltage);
 
         drive.setVoltage(appliedVoltage);
     }
@@ -235,10 +237,10 @@ public class SwerveModule implements Sendable {
     public void turnPeriodic() {
         // Turn Control
         {
-            double measuredAngleRots = Units.degreesToRotations(getModuleAngle());
+            double measuredAngleRots = UnitConversions.degreesToRotations(getModuleAngle());
             TrapezoidProfile.State goal = turnPIDController.getGoal();
-            // SmartDashboard.putNumber(moduleString + " goaltrap.position", goal.position);
-            // SmartDashboard.putNumber(moduleString + " goaltrap.velocity", goal.velocity);
+            // Telemetry.log(moduleString + " goaltrap.position", goal.position);
+            // Telemetry.log(moduleString + " goaltrap.velocity", goal.velocity);
             goal = new TrapezoidProfile.State(goal.position, goal.velocity);
 
             double period = turnPIDController.getPeriod();
@@ -250,19 +252,19 @@ public class SwerveModule implements Sendable {
             // numPeriods =(int) SmartDashboard.getNumber("num periods",numPeriods);
             maxControllableAccerlationRps2 = (2*(maxOverShootDegree/360))/Math.pow(period*numPeriods,2);
             setMaxTurnVelocity(Math.min(Math.min(maxAchievableTurnVelocityRps, optimalTurnVelocityRps), maxTurnVelocityWithoutTippingRps));
-            // SmartDashboard.putNumber("maxTurnVelocityWithoutTippingRps", maxTurnVelocityWithoutTippingRps);
-            // SmartDashboard.putNumber("maxAcheivableTurnVelcoityRPS", maxAchievableTurnVelocityRps);
-            // SmartDashboard.putNumber("optimalTurnVelocityRPS", optimalTurnVelocityRps);
+            // Telemetry.log("maxTurnVelocityWithoutTippingRps", maxTurnVelocityWithoutTippingRps);
+            // Telemetry.log("maxAcheivableTurnVelcoityRPS", maxAchievableTurnVelocityRps);
+            // Telemetry.log("optimalTurnVelocityRPS", optimalTurnVelocityRps);
 
             turnSpeedCorrectionVolts = turnPIDController.calculate(measuredAngleRots);
             TrapezoidProfile.State state = turnPIDController.getSetpoint();
 
-            // SmartDashboard.putNumber("previous turn Velocity", prevTurnVelocity);
-            // SmartDashboard.putNumber("state velocity",state.velocity);
+            // Telemetry.log("previous turn Velocity", prevTurnVelocity);
+            // Telemetry.log("state velocity",state.velocity);
             turnFFVolts = turnSimpleMotorFeedforward.calculate(state.velocity);//(state.velocity-prevTurnVelocity) / period);
             turnVolts = turnFFVolts + turnSpeedCorrectionVolts;
             if (!turnPIDController.atGoal()) {
-                turn.setVoltage(MathUtil.clamp(turnVolts, -12.0, 12.0));
+                turn.setVoltage(Math.clamp(turnVolts, -12.0, 12.0));
             } else {
                 turn.setVoltage(turnSimpleMotorFeedforward.calculate(goal.velocity));
             }
@@ -279,8 +281,8 @@ public class SwerveModule implements Sendable {
     public void move(double speedMps, double angle) {
         setSpeed(speedMps);
         if(speedMps != 0.0) {
-            //SmartDashboard.putNumber(moduleString + " Target Angle (deg)", angle);
-            angle = MathUtil.inputModulus(Units.degreesToRotations(angle), -0.5, 0.5);
+            //Telemetry.log(moduleString + " Target Angle (deg)", angle);
+            angle = MathUtil.inputModulus(UnitConversions.degreesToRotations(angle), -0.5, 0.5);
             setAngle(angle);
         }
     }
@@ -299,7 +301,7 @@ public class SwerveModule implements Sendable {
         double g = 9.81; //meters per second squared
         // gravitationalA is estimated to work for small angles, not 100% accurate at large angles
         double antiGravitationalA = g * (modulePitchComponent * Math.sin(Math.PI * gyroPitchDeg / 180) - moduleRollComponent * Math.sin(Math.PI * gyroRollDeg / 180));
-        // SmartDashboard.putNumber("AntiGravitational acceleration", antiGravitationalA);
+        // Telemetry.log("AntiGravitational acceleration", antiGravitationalA);
         return antiGravitationalA;
     }
 
@@ -317,18 +319,18 @@ public class SwerveModule implements Sendable {
      */
     private void setAngle(double angle) {
         double deltaTime = timer.get();
-        // SmartDashboard.putNumber("config.autoCentripetalAccel", config.autoCentripetalAccel);
+        // Telemetry.log("config.autoCentripetalAccel", config.autoCentripetalAccel);
         timer.reset();
         timer.start();
         double maxDeltaTheta = Math.atan2(deltaTime*config.autoCentripetalAccel,(Math.abs(getCurrentSpeed())));
-        maxTurnVelocityWithoutTippingRps = Units.degreesToRotations(maxDeltaTheta*180/Math.PI)/deltaTime;
-        //SmartDashboard.putNumber(moduleString + "Target Angle:", 360 * angle * (reversed ? -1 : 1));
+        maxTurnVelocityWithoutTippingRps = UnitConversions.degreesToRotations(maxDeltaTheta*180/Math.PI)/deltaTime;
+        //Telemetry.log(moduleString + "Target Angle:", 360 * angle * (reversed ? -1 : 1));
 
         // Find the minimum distance to travel from lastAngle to angle and determine the
         // correct direction to trvel the minimum distance. This is used in order to accurately
         // calculate the goal velocity.
         angleDiffRot = MathUtil.inputModulus(angle - lastAngle, -1/2, 1/2);
-        // SmartDashboard.putNumber(moduleString + " angleDiff (deg)", angleDiff);
+        // Telemetry.log(moduleString + " angleDiff (deg)", angleDiff);
 
         turnPIDController.setGoal(new TrapezoidProfile.State(angle * (reversed ? -1 : 1), 0));
         lastAngle = angle;
@@ -339,7 +341,7 @@ public class SwerveModule implements Sendable {
      * @return module angle in degrees
      */
     public double getModuleAngle() {
-        return MathUtil.inputModulus(Units.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()) - turnZeroDeg, -180, 180);
+        return MathUtil.inputModulus(UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()) - turnZeroDeg, -180, 180);
     }
 
     /**
@@ -374,27 +376,27 @@ public class SwerveModule implements Sendable {
     @Deprecated
     public void updateSmartDashboard() {
         // Display the position of the quadrature encoder.
-        SmartDashboard.putNumber(moduleString + " Incremental Position", turnEncoder.getPosition().getValueAsDouble());
+        Telemetry.log(moduleString + " Incremental Position", turnEncoder.getPosition().getValueAsDouble());
         // Display the position of the analog encoder.
-        SmartDashboard.putNumber(moduleString + " Absolute Angle (deg)", Units.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
+        Telemetry.log(moduleString + " Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
         // Display the module angle as calculated using the absolute encoder.
-        SmartDashboard.putNumber(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
-        SmartDashboard.putNumber(moduleString + " Encoder Position", drive.getEncoder().getPosition());
+        Telemetry.log(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
+        Telemetry.log(moduleString + " QuadratureEncoder Position", drive.getEncoder().getPosition());
         // Display the speed that the robot thinks it is travelling at.
-        SmartDashboard.putNumber(moduleString + " Current Speed", getCurrentSpeed());
-        SmartDashboard.putBoolean(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
-        SmartDashboard.putNumber(moduleString + " Turn Setpoint Pos (deg)", turnPIDController.getSetpoint().position);
-        SmartDashboard.putNumber(moduleString + " Turn Setpoint Vel (dps)", turnPIDController.getSetpoint().velocity);
-        SmartDashboard.putNumber(moduleString + " Turn Goal Pos (deg)", turnPIDController.getGoal().position);
-        SmartDashboard.putNumber(moduleString + " Turn Goal Vel (dps)", turnPIDController.getGoal().velocity);
-        //SmartDashboard.putNumber("Gyro Pitch", pitchDegSupplier.get());
-        //SmartDashboard.putNumber("Gyro Roll", rollDegSupplier.get());
-        SmartDashboard.putNumber(moduleString + "Antigravitational Acceleration", calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()));
-        SmartDashboard.putBoolean(moduleString + " Turn is at Goal", turnPIDController.atGoal());
+        Telemetry.log(moduleString + " Current Speed", getCurrentSpeed());
+        Telemetry.log(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
+        Telemetry.log(moduleString + " Turn Setpoint Pos (deg)", turnPIDController.getSetpoint().position);
+        Telemetry.log(moduleString + " Turn Setpoint Vel (dps)", turnPIDController.getSetpoint().velocity);
+        Telemetry.log(moduleString + " Turn Goal Pos (deg)", turnPIDController.getGoal().position);
+        Telemetry.log(moduleString + " Turn Goal Vel (dps)", turnPIDController.getGoal().velocity);
+        //Telemetry.log("Gyro Pitch", pitchDegSupplier.get());
+        //Telemetry.log("Gyro Roll", rollDegSupplier.get());
+        Telemetry.log(moduleString + "Antigravitational Acceleration", calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()));
+        Telemetry.log(moduleString + " Turn is at Goal", turnPIDController.atGoal());
 
-        SmartDashboard.putNumber(moduleString + "Turn PID Output (Volts)", turnSpeedCorrectionVolts);
-        SmartDashboard.putNumber(moduleString + "Turn FF Output (Volts)", turnFFVolts);
-        SmartDashboard.putNumber(moduleString + "Turn Total Output (Volts)", turnVolts);
+        Telemetry.log(moduleString + "Turn PID Output (Volts)", turnSpeedCorrectionVolts);
+        Telemetry.log(moduleString + "Turn FF Output (Volts)", turnFFVolts);
+        Telemetry.log(moduleString + "Turn Total Output (Volts)", turnVolts);
 
         // tuning PID + FF values
         double drivekP = SmartDashboard.getNumber(moduleString + " Drive kP", drivePIDController.getP());
@@ -464,8 +466,8 @@ public class SwerveModule implements Sendable {
      */
     public void setMaxTurnVelocity(double maxVel) {
         turnConstraints = new TrapezoidProfile.Constraints(maxVel, Math.min(maxControllableAccerlationRps2,maxAchievableTurnAccelerationRps2));
-        SmartDashboard.putNumber("trap.maxvel", maxVel);
-        SmartDashboard.putNumber("trap.maxAccel", turnConstraints.maxAcceleration);
+        Telemetry.log("trap.maxvel", maxVel);
+        Telemetry.log("trap.maxAccel", turnConstraints.maxAcceleration);
         turnPIDController.setConstraints(turnConstraints);
     }
 
@@ -475,9 +477,9 @@ public class SwerveModule implements Sendable {
         builder.setSafeState(() -> setSpeed(0));
         builder.setSmartDashboardType("SwerveModule");
         builder.addDoubleProperty("Incremental Position", () -> turnEncoder.getPosition().getValueAsDouble(), null);
-        builder.addDoubleProperty("Absolute Angle (deg)", () -> Units.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()), null);
+        builder.addDoubleProperty("Absolute Angle (deg)", () -> UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()), null);
         builder.addDoubleProperty("Turn Measured Pos (deg)", this::getModuleAngle, null);
-        builder.addDoubleProperty("Encoder Position", drive.getEncoder()::getPosition, null);
+        builder.addDoubleProperty("QuadratureEncoder Position", drive.getEncoder()::getPosition, null);
         // Display the speed that the robot thinks it is travelling at.
         builder.addDoubleProperty("Current Speed", this::getCurrentSpeed, null);
         builder.addDoubleProperty("Turn Setpoint Pos (deg)", () -> turnPIDController.getSetpoint().position, null);

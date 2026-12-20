@@ -9,9 +9,9 @@ import java.util.stream.Stream;
 
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.simulation.SimDeviceSim;
 import org.carlmontrobotics.lib199.Mocks;
 import org.carlmontrobotics.lib199.REVLibErrorAnswer;
 import org.carlmontrobotics.lib199.testUtils.SafelyClosable;

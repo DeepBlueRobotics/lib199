@@ -11,12 +11,14 @@ import java.util.function.Consumer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
 
 public class Limelight {
 
@@ -181,7 +183,7 @@ public class Limelight {
         return pidController;
     }
     public void putValue(String valueName, double value){
-      SmartDashboard.putNumber("Limelight("+ config.ntName + "), (" + valueName + ")", value);
+      Telemetry.log("Limelight("+ config.ntName + "), (" + valueName + ")", value);
     }
 
     public TurnDirection getIdleTurnDirection() {

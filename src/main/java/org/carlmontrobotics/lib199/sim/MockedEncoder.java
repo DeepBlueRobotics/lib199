@@ -5,11 +5,11 @@ import com.revrobotics.AnalogInput;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
 
-import edu.wpi.first.hal.SimBoolean;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.hal.SimDouble;
+import org.wpilib.hardware.hal.SimBoolean;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.hardware.hal.SimDouble;
 
 /**
  * Represents a base encoder class which can connect to a DeepBlueSim SimDeviceEncoderMediator.

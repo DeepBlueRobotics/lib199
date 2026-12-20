@@ -14,12 +14,14 @@ import java.util.function.Supplier;
 import org.carlmontrobotics.lib199.Lib199Subsystem;
 import org.carlmontrobotics.lib199.Mocks;
 
-import edu.wpi.first.networktables.BooleanEntry;
-import edu.wpi.first.networktables.BooleanSubscriber;
-import edu.wpi.first.networktables.BooleanTopic;
-import edu.wpi.first.wpilibj.GenericHID;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.BooleanSubscriber;
+import org.wpilib.networktables.BooleanTopic;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.command2.CommandScheduler;
 
 /**
  * A class that keeps track of safe-mode state and provides functions to access common safe-mode features
@@ -37,7 +39,7 @@ public class SafeMode {
     private static BooleanSubscriber enabledListener;
 
     static {
-        SmartDashboard.putBoolean("Safe Mode", false);
+        Telemetry.log("Safe Mode", false);
         BooleanTopic safeModeTopic = new BooleanTopic(SmartDashboard.getEntry("Safe Mode").getTopic());
         safeModeStatus = safeModeTopic.getEntry(false);
         enabledListener = safeModeTopic.subscribe(false);

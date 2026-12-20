@@ -7,13 +7,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Test;
 
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.command2.CommandScheduler;
 
 public class Lib199SubsystemTest {
 
     @Test
-    public void testPeriodic() {
+    public void utilityPeriodic() {
         AtomicInteger counter = new AtomicInteger(0);
         Lib199Subsystem.registerPeriodic(() -> counter.addAndGet(1));
         assertEquals("Periodic method called before CommandScheduler.run", 0, counter.get());

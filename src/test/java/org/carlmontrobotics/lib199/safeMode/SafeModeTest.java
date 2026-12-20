@@ -13,8 +13,10 @@ import org.carlmontrobotics.lib199.testUtils.TestRules;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.command2.CommandScheduler;
 
 public class SafeModeTest {
 
@@ -32,11 +34,11 @@ public class SafeModeTest {
         assertFalse(SafeMode.isEnabled());
         assertFalse(SmartDashboard.getBoolean("Safe Mode", true));
 
-        SmartDashboard.putBoolean("Safe Mode", false);
+        Telemetry.log("Safe Mode", false);
         assertFalse(SafeMode.isEnabled());
         assertFalse(SmartDashboard.getBoolean("Safe Mode", true));
 
-        SmartDashboard.putBoolean("Safe Mode", true);
+        Telemetry.log("Safe Mode", true);
         assertTrue(SafeMode.isEnabled());
         assertTrue(SmartDashboard.getBoolean("Safe Mode", false));
     }

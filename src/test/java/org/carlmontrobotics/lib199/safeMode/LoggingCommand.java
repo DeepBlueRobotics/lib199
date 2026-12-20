@@ -1,6 +1,6 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 
 /**
  * A command that counts how many times it has been initialized, executed, and ended for the purposes of testing safe mode functionality.

@@ -1,7 +1,7 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.WrapperCommand;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.WrapperCommand;
 
 /**
  * A command that only runs when safe-mode is enabled and returns {@code isFinished() = true} otherwise. If safe-mode is disabled, {@code end(true)} will be called.

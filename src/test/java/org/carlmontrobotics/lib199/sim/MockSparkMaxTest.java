@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.simulation.SimDeviceSim;
 import org.carlmontrobotics.lib199.sim.MockSparkBase.NEOType;
 import org.carlmontrobotics.lib199.testUtils.TestRules;
 import org.junit.ClassRule;

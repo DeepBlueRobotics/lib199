@@ -1,7 +1,7 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.WrapperCommand;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.WrapperCommand;
 
 /**
  * A command who's {@link #end(boolean)} method can only be called if its {@link #initialize()} method has been called first.

@@ -9,7 +9,9 @@ import com.revrobotics.REVLibError;
 import com.revrobotics.sim.SparkSimFaultManager;
 import com.revrobotics.spark.SparkBase.Faults;
 import com.revrobotics.spark.SparkMax;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
 import org.carlmontrobotics.lib199.testUtils.ErrStreamTest;
 import org.junit.Test;
 

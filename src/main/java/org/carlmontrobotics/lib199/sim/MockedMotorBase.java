@@ -1,11 +1,11 @@
 package org.carlmontrobotics.lib199.sim;
 
-import edu.wpi.first.hal.SimBoolean;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import org.wpilib.hardware.hal.SimBoolean;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.hardware.motor.MotorController;
 
 /**
  * Represents a base encoder class which can connect to a DeepBlueSim SimDeviceMotorMediator.

@@ -14,11 +14,11 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkMaxAlternateEncoder;
 import com.revrobotics.spark.SparkRelativeEncoder;
 import com.revrobotics.spark.config.MAXMotionConfig;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.hardware.motor.MotorController;
 
 // NOT THREAD SAFE
 public class MockedSparkClosedLoopController {
@@ -238,7 +238,7 @@ public class MockedSparkClosedLoopController {
                 throw new IllegalArgumentException("Unsupported ControlType: " + controlType);
         }
         output += activeSlot.ff * setpoint + arbFF;
-        output = MathUtil.clamp(output, activeSlot.outputMin, activeSlot.outputMax);
+        output = Math.clamp(output, activeSlot.outputMin, activeSlot.outputMax);
         return output;
     }
 

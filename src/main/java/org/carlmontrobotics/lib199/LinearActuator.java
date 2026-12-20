@@ -1,6 +1,6 @@
 package org.carlmontrobotics.lib199;
 
-import edu.wpi.first.wpilibj.PWM;
+import org.wpilib.hardware.discrete.PWM;
 
 public class LinearActuator extends PWM {
 

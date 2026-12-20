@@ -3,8 +3,8 @@ package org.carlmontrobotics.lib199;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.command2.Subsystem;
 
 public class Lib199Subsystem implements Subsystem {
 

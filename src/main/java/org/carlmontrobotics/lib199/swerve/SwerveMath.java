@@ -1,7 +1,7 @@
 package org.carlmontrobotics.lib199.swerve;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModuleState;
 
 /**
  * Class for SwerveMath - Team 199's custom implementation of methods for calculating the 
@@ -89,10 +89,10 @@ public class SwerveMath {
      */
     public static double[] inverseSwerve(double length, double width, double heading, SwerveModuleState ...states) {
         // Calculate helper variables
-        double a = states[3].speedMetersPerSecond * Math.cos(states[3].angle.getRadians());
-        double b = states[0].speedMetersPerSecond * Math.cos(states[0].angle.getRadians());
-        double c = states[1].speedMetersPerSecond * Math.sin(states[1].angle.getRadians());
-        double d = states[2].speedMetersPerSecond * Math.sin(states[2].angle.getRadians());
+        double a = states[3].velocity * Math.cos(states[3].angle.getRadians());
+        double b = states[0].velocity * Math.cos(states[0].angle.getRadians());
+        double c = states[1].velocity * Math.sin(states[1].angle.getRadians());
+        double d = states[2].velocity * Math.sin(states[2].angle.getRadians());
         double r = Math.sqrt(length * length + width * width);
 
         // Calculate forward, strafe, and rotation

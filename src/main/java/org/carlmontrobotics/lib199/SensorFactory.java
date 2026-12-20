@@ -6,10 +6,10 @@ import org.carlmontrobotics.lib199.sim.MockedPlayingWithFusionTimeOfFlight;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.playingwithfusion.TimeOfFlight;
 
-import edu.wpi.first.cameraserver.CameraServer;
-import edu.wpi.first.cscore.UsbCamera;
-import edu.wpi.first.cscore.VideoSource.ConnectionStrategy;
-import edu.wpi.first.wpilibj.RobotBase;
+import org.wpilib.vision.stream.CameraServer;
+import org.wpilib.vision.camera.UsbCamera;
+import org.wpilib.vision.camera.VideoSource.ConnectionStrategy;
+import org.wpilib.framework.RobotBase;
 
 /**
  * A class containing methods to create and configure sensors.

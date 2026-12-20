@@ -17,9 +17,9 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkMaxAlternateEncoder;
 import com.revrobotics.spark.SparkSim;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.hardware.motor.MotorController;
 import org.carlmontrobotics.lib199.Lib199Subsystem;
 import org.carlmontrobotics.lib199.Mocks;
 import org.carlmontrobotics.lib199.REVLibErrorAnswer;
@@ -46,10 +46,10 @@ public class MockSparkBase extends MockedMotorBase {
     private final String name;
 
     public enum NEOType {
-        NEO(DCMotor.getNEO(1)),
+        NEO(DCMotor.getNeo(1)),
         NEO550(DCMotor.getNeo550(1)),
         VORTEX(DCMotor.getNeoVortex(1)),
-        UNKNOWN(DCMotor.getNEO(1));
+        UNKNOWN(DCMotor.getNeo(1));
 
         public DCMotor dcMotor;
         private NEOType(DCMotor dcmotordata){
@@ -261,7 +261,7 @@ public class MockSparkBase extends MockedMotorBase {
         // return getAlternateEncoder(SparkMaxAlternateEncoder.Type.kQuadrature, countsPerRev);
         if(alternateEncoder == null) {
             if (motor instanceof SparkFlex){
-                System.err.println("Error: Attempted to get Alternate Encoder of a SparkFlex: " + motor.getDeviceId());
+                System.err.println("Error: Attempted to get Alternate QuadratureEncoder of a SparkFlex: " + motor.getDeviceId());
                 return encoder;
             }
             alternateEncoderImpl = new SparkMaxAlternateEncoderSim((SparkMax)motor);

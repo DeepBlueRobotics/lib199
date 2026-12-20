@@ -1,13 +1,13 @@
 package org.carlmontrobotics.lib199.swerve;
 
-import static edu.wpi.first.util.ErrorMessages.requireNonNullParam;
+import static org.wpilib.util.ErrorMessages.requireNonNullParam;
 
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.trajectory.constraint.TrajectoryConstraint;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.trajectory.constraint.TrajectoryConstraint;
 
 /**
  * A class that enforces constraints on swerve drivetrain voltage expenditure based on the motor
@@ -46,11 +46,11 @@ public class SwerveDriveVoltageConstraint implements TrajectoryConstraint {
   @Override
   public MinMax getMinMaxAccelerationMetersPerSecondSq(Pose2d poseMeters, double curvatureRadPerMeter, double velocityMetersPerSecond) {
     SwerveModuleState[] states =
-        kinematics.toSwerveModuleStates(new ChassisSpeeds(velocityMetersPerSecond * poseMeters.getRotation().getSin(), 
+        kinematics.toSwerveModuleStates(new ChassisVelocities(velocityMetersPerSecond * poseMeters.getRotation().getSin(), 
                                                           -velocityMetersPerSecond * poseMeters.getRotation().getCos(),
                                                           velocityMetersPerSecond * curvatureRadPerMeter));
     double[] wheelSpeeds = new double[states.length];
-    for (int i = 0; i < states.length; i++) wheelSpeeds[i] = states[i].speedMetersPerSecond;
+    for (int i = 0; i < states.length; i++) wheelSpeeds[i] = states[i].velocity;
 
     double maxWheelSpeed = -Double.MAX_VALUE;
     double minWheelSpeed = Double.MAX_VALUE;

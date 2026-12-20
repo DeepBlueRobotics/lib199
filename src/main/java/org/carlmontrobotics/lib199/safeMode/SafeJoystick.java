@@ -3,15 +3,15 @@ package org.carlmontrobotics.lib199.safeMode;
 import java.util.Map;
 import java.util.Set;
 
-import edu.wpi.first.wpilibj.GenericHID;
+import org.wpilib.driverstation.GenericHID;
 
 /**
  * A wrapper for a {@link GenericHID} that implements safe-mode features.
  *
  * This class is designed for internal use via {@link org.carlmontrobotics.lib199.Mocks}.
  * As such it provides re-implementations for {@link GenericHID} methods without extending {@link GenericHID}
- * to allow for the extension of subclasses such as {@link edu.wpi.first.wpilibj.Joystick}, {@link edu.wpi.first.wpilibj.PS4Controller},
- * {@link edu.wpi.first.wpilibj.XboxController}, etc. To wrap a joystick, call {@link SafeMode#makeSafe(GenericHID)}.
+ * to allow for the extension of subclasses such as {@link org.wpilib.driverstation.Joystick}, {@link org.wpilib.driverstation.DualShock4Controller},
+ * {@link org.wpilib.driverstation.XboxController}, etc. To wrap a joystick, call {@link SafeMode#makeSafe(GenericHID)}.
  */
 public class SafeJoystick {
 

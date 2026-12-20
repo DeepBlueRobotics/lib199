@@ -7,7 +7,7 @@ import java.util.function.DoubleConsumer;
 import com.ctre.phoenix.motorcontrol.ControlMode;
 import com.ctre.phoenix.motorcontrol.IMotorController;
 
-import edu.wpi.first.wpilibj.motorcontrol.PWMMotorController;
+import org.wpilib.hardware.motor.PWMMotorController;
 
 abstract class MockPhoenixController implements AutoCloseable, DoubleConsumer {
     private final int portPWM;

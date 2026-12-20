@@ -16,7 +16,9 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.Selectable;
 
 public final class MotorErrors {
 
@@ -162,7 +164,7 @@ public final class MotorErrors {
         } else if (spark instanceof SparkFlex) {
             sparkType = "Flex";
         }
-        SmartDashboard.putNumber(String.format("Port %d Spark %s Temp", port, sparkType), temp);
+        Telemetry.log(String.format("Port %d Spark %s Temp", port, sparkType), temp);
 
         if (numTrips < kOverheatTripCount) {
             if (temp > limit) {

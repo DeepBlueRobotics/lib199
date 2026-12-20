@@ -5,7 +5,7 @@ import com.ctre.phoenix.motorcontrol.can.WPI_TalonSRX;
 import org.carlmontrobotics.lib199.ErrorCodeAnswer;
 import org.carlmontrobotics.lib199.Mocks;
 
-import edu.wpi.first.wpilibj.motorcontrol.Talon;
+import org.wpilib.drivers.motor.Talon;
 
 public class MockTalonSRX extends MockPhoenixController {
 
