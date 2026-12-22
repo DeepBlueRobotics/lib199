@@ -24,13 +24,14 @@ import org.wpilib.math.kinematics.SwerveModuleState;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Mass;
-import org.wpilib.util.sendable.Sendable;
-import org.wpilib.util.sendable.SendableBuilder;
-import org.wpilib.util.sendable.SendableRegistry;
 import org.wpilib.framework.TimedRobot;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.tunable.Selectable;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.MotorControllerType;
@@ -39,7 +40,7 @@ import org.carlmontrobotics.lib199.MotorControllerType;
  * A class that stores all the variables and methods applicaple to a single swerve module,
  * such as moving, getting encoder values, or configuring PID.
  */
-public class SwerveModule implements Sendable {
+public class SwerveModule implements TelemetryLoggable {
     public enum ModuleType {FL, FR, BL, BR};
 
     private SwerveConfig config;
@@ -173,22 +174,6 @@ public class SwerveModule implements Sendable {
 
         this.rollDegSupplier = rollDegSupplier;
         this.pitchDegSupplier = pitchDegSupplier;
-        // Telemetry.log(moduleString + " Swerve kS", turnSimpleMotorFeedforward.ks);
-        // Telemetry.log(moduleString + " Swerve kV", turnSimpleMotorFeedforward.kv);
-        // Telemetry.log(moduleString + " Swerve kA", turnSimpleMotorFeedforward.ka);
-
-        // Telemetry.log(moduleString + " Swerve kP", turnPIDController.getP());
-        // Telemetry.log(moduleString +" Swerve kD", turnPIDController.getD());
-        // Telemetry.log(moduleString + " Swerve Turn Tolerance", turnToleranceRot);
-
-        // Telemetry.log(moduleString + " Drive kP", drivePIDController.getP());
-        // Telemetry.log(moduleString + " Drive kD", drivePIDController.getD());
-        // Telemetry.log(moduleString + " Drive kS", forwardSimpleMotorFF.ks);
-        // Telemetry.log(moduleString + " Drive kV", forwardSimpleMotorFF.kv);
-        // Telemetry.log(moduleString + " Drive kA", forwardSimpleMotorFF.ka);
-        // Telemetry.log(moduleString + " Drive Tolerance", turnToleranceRot);
-
-        // SmartDashboard.putData(this);
 
         SendableRegistry.addLW(this, "SwerveModule", type.toString());
 
@@ -381,7 +366,7 @@ public class SwerveModule implements Sendable {
         Telemetry.log(moduleString + " Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
         // Display the module angle as calculated using the absolute encoder.
         Telemetry.log(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
-        Telemetry.log(moduleString + " Encoder Position", drive.getEncoder().getPosition());
+        Telemetry.log(moduleString + " QuadratureEncoder Position", drive.getEncoder().getPosition());
         // Display the speed that the robot thinks it is travelling at.
         Telemetry.log(moduleString + " Current Speed", getCurrentSpeed());
         Telemetry.log(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
@@ -397,42 +382,54 @@ public class SwerveModule implements Sendable {
         Telemetry.log(moduleString + "Turn PID Output (Volts)", turnSpeedCorrectionVolts);
         Telemetry.log(moduleString + "Turn FF Output (Volts)", turnFFVolts);
         Telemetry.log(moduleString + "Turn Total Output (Volts)", turnVolts);
-
+    }
         // tuning PID + FF values
-        double drivekP = SmartDashboard.getNumber(moduleString + " Drive kP", drivePIDController.getP());
+        TunableDouble drivekPTunable = Tunables.addDouble(moduleString + "Drive kP", drivePIDController.getP());
+        double drivekP = drivekPTunable.get();
         if (drivePIDController.getP() != drivekP) {
             drivePIDController.setP(drivekP);
         }
-        double drivekD = SmartDashboard.getNumber(moduleString + " Drive kD", drivePIDController.getD());
+        TunableDouble drivekDTunable = Tunables.addDouble(moduleString + "Drive kD", drivePIDController.getD());
+        double drivekD = drivekDTunable.get();
         if (drivePIDController.getD() != drivekD) {
             drivePIDController.setD(drivekD);
         }
-        double driveTolerance = SmartDashboard.getNumber(moduleString + " Drive Tolerance", drivePIDController.getErrorTolerance());
+        TunableDouble driveToleranceTunable = Tunables.addDouble(moduleString + " Drive Tolerance", drivePIDController.getErrorTolerance());
+        double driveTolerance = driveToleranceTunable.get();
         if (drivePIDController.getErrorTolerance() != driveTolerance) {
             drivePIDController.setTolerance(driveTolerance);
         }
-        double drivekS = SmartDashboard.getNumber(moduleString + " Drive kS", forwardSimpleMotorFF.getKs());
-        double drivekV = SmartDashboard.getNumber(moduleString + " Drive kV", forwardSimpleMotorFF.getKv());
-        double drivekA = SmartDashboard.getNumber(moduleString + " Drive kA", forwardSimpleMotorFF.getKa());
-        if (forwardSimpleMotorFF.getKs() != drivekS || forwardSimpleMotorFF.getKv() != drivekV || forwardSimpleMotorFF.getKa() != drivekA) {
+        TunableDouble drivekSTunable = Tunables.addDouble(moduleString + " Drive kS", forwardSimpleMotorFF.getKs());
+        double drivekS = drivekSTunable.get();
+        TunableDouble drivekVTunable = Tunables.addDouble(moduleString + " Drive kV", forwardSimpleMotorFF.getKv());
+        double drivekV = drivekVTunable.get();
+        TunableDouble drivekATunable = Tunables.addDouble(moduleString + " Drive kA", forwardSimpleMotorFF.getKa());
+        double drivekA = drivekATunable.get();
+        if (forwardSimpleMotorFF.getKs() != drivekS || forwardSimpleMotorFF.getKv() != drivekV || forwardSimpleMotorFF.getKa() != drivekA.get()) {
             forwardSimpleMotorFF = new SimpleMotorFeedforward(drivekS, drivekV, drivekA);
             backwardSimpleMotorFF = new SimpleMotorFeedforward(drivekS, drivekV, drivekA);
         }
-        double kP = SmartDashboard.getNumber(moduleString + " Swerve kP", turnPIDController.getP());
+
+        TunableDouble kPtunable = Tunables.addDouble(moduleString + " Swerve kP", turnPIDController.getP());
+        double kP = kPtunable.get();
         if (turnPIDController.getP() != kP) {
             turnPIDController.setP(kP);
         }
-        double kD = SmartDashboard.getNumber(moduleString + " Swerve kD", turnPIDController.getD());
-        if (turnPIDController.getD() != kD) {
+        TunableDouble kDTunable = Tunables.addDouble(moduleString + "Swerve kD", turnPIDController.getD());
+        double kD = kDTunable.get();
             turnPIDController.setD(kD);
-        }
-        double turnTolerance = SmartDashboard.getNumber(moduleString + " Swerve Turn Tolerance", turnToleranceRot);
+
+        TunableDouble turnToleranceTunable = Tunables.addDouble(moduleString + "Swerve Turn Tolerance", turnToleranceRot);
+        double turnTolerance = turnToleranceTunable.get();
         if (turnPIDController.getPositionTolerance() != turnTolerance) {
             turnPIDController.setTolerance(turnTolerance);
         }
-        double kS = SmartDashboard.getNumber(moduleString + " Swerve kS", turnSimpleMotorFeedforward.getKs());
-        double kV = SmartDashboard.getNumber(moduleString + " Swerve kV", turnSimpleMotorFeedforward.getKv());
-        double kA = SmartDashboard.getNumber(moduleString + " Swerve kA", turnSimpleMotorFeedforward.getKa());
+        TunableDouble kSTunable = Tunables.addDouble(moduleString + "Swerve kS", turnSimpleMotorFeedforward.getKs());
+        double kS = kSTunable.get();
+        TunableDouble kVTunable = Tunables.addDouble(moduleString + "Swerve kV", turnSimpleMotorFeedforward.getKa());
+        double kV = kVTunable.get();
+        TunableDouble kATunable = Tunables.addDouble(moduleString + "Swerve kA", turnSimpleMotorFeedforward.getKa());
+        double kA = kATunable.get();
         if (turnSimpleMotorFeedforward.getKs() != kS || turnSimpleMotorFeedforward.getKv() != kV || turnSimpleMotorFeedforward.getKa() != kA) {
             turnSimpleMotorFeedforward = new SimpleMotorFeedforward(kS, kV, kA);
             maxAchievableTurnVelocityRps = 0.5 * turnSimpleMotorFeedforward.maxAchievableVelocity(12.0, 0);
@@ -472,31 +469,34 @@ public class SwerveModule implements Sendable {
     }
 
     @Override
+    public void logTo(TelemetryTable table){
+        
+        table.setType("SwerveModule");
+        table.log("Incremental Position", turnEncoder.getPosition().getValueAsDouble());
+        table.log("Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbosluteposition().getValueAsDouble()));
+        table.log("Turn Measured Pos (deg)", getModuleAngle());
+        table.log("QuadratureEncoder Position", drive.getEncoder().getPosition());
+        //display speed robot thinks it's driving at
+        table.log("Current Speed", getCurrentSpeed());
+        table.log("Turn Setpoint Pos (deg)", turnPIDController.getSetpoint().position);
+        table.log("Turn Setpoint Vel (dps)", turnPIDController.getSetpoint().velocity);
+        table.log("Turn Goal Pos (deg)", turnPIDController.getGoal().position);
+        table.log("Turn Goal Vel (dps)", turnPIDController.getGoal().velocity);
+        table.log("Antigravitational Acceleration", calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()));
+        table.log("Turn is at Goal", turnPIDController.atGoal());
+        table.log("Error (deg)", turnPIDController.getPositionError());
+        table.log("Desired Speed (mps)", drivePIDController.getSetpoint());
+        table.log("Angle Diff (deg)", angleDiffRot);
+        
+        table.log("Turn PID Output", turnSpeedCorrectionVolts);
+        table.log("Turn FF Output", turnFFVolts);
+        table.log("Turn Total Output", turnVolts);
+    }
+
     public void initSendable(SendableBuilder builder) {
         builder.setActuator(true);
         builder.setSafeState(() -> setSpeed(0));
-        builder.setSmartDashboardType("SwerveModule");
-        builder.addDoubleProperty("Incremental Position", () -> turnEncoder.getPosition().getValueAsDouble(), null);
-        builder.addDoubleProperty("Absolute Angle (deg)", () -> UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()), null);
-        builder.addDoubleProperty("Turn Measured Pos (deg)", this::getModuleAngle, null);
-        builder.addDoubleProperty("Encoder Position", drive.getEncoder()::getPosition, null);
-        // Display the speed that the robot thinks it is travelling at.
-        builder.addDoubleProperty("Current Speed", this::getCurrentSpeed, null);
-        builder.addDoubleProperty("Turn Setpoint Pos (deg)", () -> turnPIDController.getSetpoint().position, null);
-        builder.addDoubleProperty("Turn Setpoint Vel (dps)", () -> turnPIDController.getSetpoint().velocity, null);
-        builder.addDoubleProperty("Turn Goal Pos (deg)", () -> turnPIDController.getGoal().position, null);
-        builder.addDoubleProperty("Turn Goal Vel (dps)", () -> turnPIDController.getGoal().velocity, null);
-        builder.addDoubleProperty("Antigravitational Acceleration", () -> calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()), null);
-        builder.addBooleanProperty("Turn is at Goal", turnPIDController::atGoal, null);
-        builder.addDoubleProperty("Error (deg)", turnPIDController::getPositionError, null);
-        builder.addDoubleProperty("Desired Speed (mps)", drivePIDController::getSetpoint, null);
-        builder.addDoubleProperty("Angle Diff (deg)", () -> angleDiffRot, null);
-
-        builder.addDoubleProperty("Turn PID Output", () -> turnSpeedCorrectionVolts, null);
-        builder.addDoubleProperty("Turn FF Output", () -> turnFFVolts, null);
-        builder.addDoubleProperty("Turn Total Output", () -> turnVolts, null);
     }
-
     /**
      * Create and return a SwerveModuleSim that simulates the physics of this swerve module.
      *
@@ -518,4 +518,3 @@ public class SwerveModule implements Sendable {
     public SwerveModuleSim createSim() {
         return createSim(Pounds.of(114.0/4), 150.0/7, 0.0313);
     }
-}
