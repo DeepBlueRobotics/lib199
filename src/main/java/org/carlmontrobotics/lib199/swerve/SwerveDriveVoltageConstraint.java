@@ -6,7 +6,7 @@ import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.trajectory.constraint.TrajectoryConstraint;
 
 /**
@@ -39,14 +39,14 @@ public class SwerveDriveVoltageConstraint implements TrajectoryConstraint {
   }
 
   @Override
-  public double getMaxVelocityMetersPerSecond(Pose2d poseMeters, double curvatureRadPerMeter, double velocityMetersPerSecond) {
+  public double getMaxVelocity(Pose2d poseMeters, double curvatureRadPerMeter, double velocityMetersPerSecond) {
     return Double.POSITIVE_INFINITY;
   }
 
   @Override
-  public MinMax getMinMaxAccelerationMetersPerSecondSq(Pose2d poseMeters, double curvatureRadPerMeter, double velocityMetersPerSecond) {
-    SwerveModuleState[] states =
-        kinematics.toSwerveModuleStates(new ChassisVelocities(velocityMetersPerSecond * poseMeters.getRotation().getSin(), 
+  public MinMax getMinMaxAcceleration(Pose2d poseMeters, double curvatureRadPerMeter, double velocityMetersPerSecond) {
+    SwerveModuleVelocity[] states =
+        kinematics.toSwerveModuleVelocities(new ChassisVelocities(velocityMetersPerSecond * poseMeters.getRotation().getSin(), 
                                                           -velocityMetersPerSecond * poseMeters.getRotation().getCos(),
                                                           velocityMetersPerSecond * curvatureRadPerMeter));
     double[] wheelSpeeds = new double[states.length];
