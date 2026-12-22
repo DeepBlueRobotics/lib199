@@ -8,11 +8,10 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.ClosedLoopConfig;
-import org.wpilib.util.sendable.Sendable;
-import org.wpilib.util.sendable.SendableBuilder;
-import org.wpilib.util.sendable.SendableRegistry;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.telemetry.Telemetry;
 
-public class SparkVelocityPIDController implements Sendable {
+public class SparkVelocityPIDController {
 
     @SuppressWarnings("unused")
     private final SparkBase spark;
@@ -42,8 +41,6 @@ public class SparkVelocityPIDController implements Sendable {
         this.kV = kV;
 
         pidController.setSetpoint(targetSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(targetSpeed));
-
-        SendableRegistry.addLW(this, "SparkVelocityPIDController", spark.getDeviceId());
     }
 
     public RelativeEncoder getEncoder() {
@@ -51,7 +48,7 @@ public class SparkVelocityPIDController implements Sendable {
     }
 
     public boolean isAtTargetSpeed() {
-        return encoder.getVelocity() > targetSpeed - tolerance;
+        return Math.abs(encoder.getVelocity() - targetSpeed) <= tolerance;
     }
 
     public String getName() {
@@ -84,26 +81,41 @@ public class SparkVelocityPIDController implements Sendable {
         spark.configure(MotorControllerType.getMotorControllerType(spark).createConfig().apply(clConfig), ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
-    @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setActuator(true);
-        builder.setSmartDashboardType("SparkVelocityPIDController");
-        builder.addDoubleProperty("P", () -> currentP, p -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().p(currentP = p));
-        });
-        builder.addDoubleProperty("I", () -> currentI, i -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().i(currentI = i));
-        });
-        builder.addDoubleProperty("D", () -> currentD, d -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().d(currentD = d));
-        });
-        builder.addDoubleProperty("Target Speed", () -> targetSpeed, newSpeed -> {
-            if(newSpeed == targetSpeed) return;
-            pidController.setSetpoint(newSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(newSpeed));
-            targetSpeed = newSpeed;
-        });
-        builder.addDoubleProperty("Tolerance", () -> tolerance, newTolerance -> tolerance = newTolerance);
-        builder.addDoubleProperty("Current Speed", encoder::getVelocity, null);
+    public void updateTelemetry() {
+    Telemetry.log(
+        "SparkVelocityPIDController/" + name + "/" + spark.getDeviceId() + "/Current Speed",
+        encoder.getVelocity()
+    );
     }
 
+    public void initTunables() {
+        String prefix = "SparkVelocityPIDController/" + name
+            + "/" + spark.getDeviceId();
+        Tunables.publishDouble(prefix + "/P",
+            () -> currentP,
+            p -> {
+                currentP = p;
+                instantClosedLoopConfig(new ClosedLoopConfig().p(p));
+        });
+        Tunables.publishDouble(prefix + "/I",
+            () -> currentI,
+            i -> {
+                currentI = i;
+                instantClosedLoopConfig(new ClosedLoopConfig().i(i));
+        });
+        Tunables.publishDouble(prefix + "/D",
+            () -> currentD,
+            d -> {
+                currentD = d;
+                instantClosedLoopConfig(new ClosedLoopConfig().d(d));
+        });
+
+        Tunables.publishDouble(prefix + "/Target Speed",
+        this::getTargetSpeed,
+        this::setTargetSpeed);
+
+        Tunables.publishDouble(prefix + "/Tolerance",
+        this::getTolerance,
+        this::setTolerance);
+    }
 }
