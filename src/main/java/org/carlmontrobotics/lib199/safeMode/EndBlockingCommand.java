@@ -1,39 +1,22 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.WrapperCommand;
+import org.wpilib.command3.Command;
 
 /**
- * A command who's {@link #end(boolean)} method can only be called if its {@link #initialize()} method has been called first.
+ * A command that awaits another command.
  */
-public class EndBlockingCommand extends WrapperCommand {
-
-    private boolean initialized = false;
+public class EndBlockingCommand { 
 
     /**
      * Creates a new EndBlockingCommand
      * @param command The command to run
+     * @return A command that awaits the wrapped command
      */
-    public EndBlockingCommand(Command command) {
-        super(command);
-    }
 
-    @Override
-    public void initialize() {
-        synchronized(this) {
-            initialized = true;
-        }
-        super.initialize();
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        synchronized(this) {
-            if(initialized) {
-                super.end(interrupted);
-                initialized = false;
-            }
-        }
+    public static Command wrap(Command command) {
+        return Command.noRequirements(coroutine -> {
+            coroutine.await(command);
+        }).named("EndBlocking(" + command.name() + ")");
     }
 
 }

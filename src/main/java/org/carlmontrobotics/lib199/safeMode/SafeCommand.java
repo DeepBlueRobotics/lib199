@@ -1,12 +1,12 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.WrapperCommand;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.scheduler;
 
 /**
  * A command that only runs when safe-mode is enabled and returns {@code isFinished() = true} otherwise. If safe-mode is disabled, {@code end(true)} will be called.
  */
-public class SafeCommand extends WrapperCommand {
+public class SafeCommand {
 
     static {
         SafeMode.ensureInitialized();
