@@ -3,10 +3,12 @@ package org.carlmontrobotics.lib199;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.command2.Subsystem;
 
-public class Lib199Subsystem implements Subsystem {
+public class Lib199Subsystem implements Mechanism {
 
     private static final Lib199Subsystem INSTANCE = new Lib199Subsystem();
     private static final CopyOnWriteArrayList<Runnable> periodicMethods = new CopyOnWriteArrayList<>();
@@ -33,7 +35,11 @@ public class Lib199Subsystem implements Subsystem {
                 .getStringTopic("/DeepBlueSim/Coordinator/request").publish();
         registerSimulationPeriodic(() -> reqPublisher.set("connectHALSimWS"));
 
-        INSTANCE.register();
+        Scheduler scheduler = Scheduler.getDefault();
+        scheduler.addPeriodic(INSTANCE::periodic);
+        if (RobotBase.isSimulation()) {
+            scheduler.addPeriodic(INSTANCE::simulationPeriodic);
+        }
     }
 
     public static void registerPeriodic(Runnable method) {
@@ -44,12 +50,10 @@ public class Lib199Subsystem implements Subsystem {
         periodicSimulationMethods.add(method);
     }
 
-    @Override
     public void periodic() {
         periodicMethods.forEach(RUN_RUNNABLE);
     }
 
-    @Override
     public void simulationPeriodic() {
         periodicSimulationMethods.forEach(RUN_RUNNABLE);
     }
