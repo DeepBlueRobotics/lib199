@@ -1,7 +1,7 @@
 package org.carlmontrobotics.lib199.swerve;
 
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 /**
  * Class for SwerveMath - Team 199's custom implementation of methods for calculating the 
@@ -11,7 +11,7 @@ import org.wpilib.math.kinematics.SwerveModuleState;
  */
 public class SwerveMath {
     /**
-     * Robot-centric inverse kinematics: calculate SwerveModuleStates using desired forward, strafe, and rotation.
+     * Robot-centric inverse kinematics: calculate SwerveModuleVelocities using desired forward, strafe, and rotation.
      * Inverse kinematics is essential in driving swerve drivetrain robots.
      * 
      * @param forward   The desired forward speed (in m/s) for the robot.
@@ -19,10 +19,10 @@ public class SwerveMath {
      * @param rotation  The desired rate of rotation (in rad/s) for the robot.
      * @param length    The wheelbase (in m) of the robot.
      * @param width     The trackwidth (in m) of the robot. 
-     * @return An array consisting of four SwerveModuleState objects for the forward-left, forward-right, 
+     * @return An array consisting of four SwerveModuleVelocity objects for the forward-left, forward-right, 
      *         backward-left, and backward-right modules.
      */
-    public static SwerveModuleState[] calculateSwerve(double forward, double strafe, double rotation, double length, double width) {
+    public static SwerveModuleVelocity[] calculateSwerve(double forward, double strafe, double rotation, double length, double width) {
         // Calculate helper variables
         double r = Math.sqrt(length * length + width * width);
         double a = strafe - rotation * (length / r);
@@ -37,16 +37,16 @@ public class SwerveMath {
         // Calculate angles for each side
         double[] angles = {Math.atan2(d, b), Math.atan2(c, b), Math.atan2(d, a), Math.atan2(c, a)};
 
-        // Create and return SwerveModuleStates
-        SwerveModuleState[] swerveModuleStates = new SwerveModuleState[4];
-        for (int i = 0; i < swerveModuleStates.length; i++) {
-            swerveModuleStates[i] = new SwerveModuleState(wheelSpeeds[i], new Rotation2d(angles[i]));
+        // Create and return SwerveModuleVelocities for each module
+        SwerveModuleVelocity[] swerveModuleVelocities = new SwerveModuleVelocity[4];
+        for (int i = 0; i < swerveModuleVelocities.length; i++) {
+            swerveModuleVelocities[i] = new SwerveModuleVelocity(wheelSpeeds[i], new Rotation2d(angles[i]));
         }
-        return swerveModuleStates;
+        return swerveModuleVelocities;
     }
 
     /**
-     * Field-centric inverse kinematics: calculate SwerveModuleStates using desired forward, strafe, and rotation.
+     * Field-centric inverse kinematics: calculate SwerveModuleVelocities using desired forward, strafe, and rotation.
      * Inverse kinematics is essential in driving swerve drivetrain robots.
      * 
      * @param forward   The desired forward speed (in m/s) for the robot.
@@ -55,44 +55,44 @@ public class SwerveMath {
      * @param heading   The current heading of the robot (in rad) as measured by the robot's gyro.
      * @param length    The wheelbase (in m) of the robot.
      * @param width     The trackwidth (in m) of the robot. 
-     * @return An array consisting of four SwerveModuleState objects for the forward-left, forward-right, 
+     * @return An array consisting of four SwerveModuleVelocity objects for the forward-left, forward-right, 
      *         backward-left, and backward-right modules.
      */
-    public static SwerveModuleState[] calculateSwerve(double forward, double strafe, double rotation, double heading, double length, double width) {
+    public static SwerveModuleVelocity[] calculateSwerve(double forward, double strafe, double rotation, double heading, double length, double width) {
         double newForward = Math.cos(heading) * forward + Math.sin(heading) * strafe;
         double newStrafe = -Math.sin(heading) * forward + Math.cos(heading) * strafe;
         return calculateSwerve(newForward, newStrafe, rotation, length, width);
     }
 
     /**
-     * Robot-centric forward kinematics: calculate the required forward, strafe, and rotation values needed to create known SwerveModuleStates.
+     * Robot-centric forward kinematics: calculate the required forward, strafe, and rotation values needed to create known SwerveModuleVelocities.
      * Forward kinematics is useful in calculating the position of the robot and is used in odometry calculations.
      * 
      * @param length    The wheelbase (in m) of the robot.
      * @param width     The trackwidth (in m) of the robot.
-     * @param states    Four SwerveModuleState objects in the order of forward-left, forward-right, backward-left, and backward-right.
+     * @param velocities    Four SwerveModuleVelocity objects in the order of forward-left, forward-right, backward-left, and backward-right.
      * @return An array consisting of the the corresponding forward, strafe, and rotation values measured in m/s, m/s, and rad/s respectively.
      */
-    public static double[] inverseSwerve(double length, double width, SwerveModuleState ...states) {
-        return inverseSwerve(length, width, 0, states);
+    public static double[] inverseSwerve(double length, double width, SwerveModuleVelocity ...velocities) {
+        return inverseSwerve(length, width, 0, velocities);
     }
 
     /**
-     * Field-centric forward kinematics: calculate the required forward, strafe, and rotation values needed to create known SwerveModuleStates.
+     * Field-centric forward kinematics: calculate the required forward, strafe, and rotation values needed to create known SwerveModuleVelocities.
      * Forward kinematics is useful in calculating the position of the robot and is used in odometry calculations.
      * 
      * @param length    The wheelbase (in m) of the robot.
      * @param width     The trackwidth (in m) of the robot.
      * @param heading   The current heading (in rad) as measured by the robot's gyro.
-     * @param states    Four SwerveModuleState objects in the order of forward-left, forward-right, backward-left, and backward-right.
+     * @param velocities    Four SwerveModuleVelocity objects in the order of forward-left, forward-right, backward-left, and backward-right.
      * @return An array consisting of the the corresponding forward, strafe, and rotation values measured in m/s, m/s, and rad/s respectively.
      */
-    public static double[] inverseSwerve(double length, double width, double heading, SwerveModuleState ...states) {
+    public static double[] inverseSwerve(double length, double width, double heading, SwerveModuleVelocity ...velocities) {
         // Calculate helper variables
-        double a = states[3].velocity * Math.cos(states[3].angle.getRadians());
-        double b = states[0].velocity * Math.cos(states[0].angle.getRadians());
-        double c = states[1].velocity * Math.sin(states[1].angle.getRadians());
-        double d = states[2].velocity * Math.sin(states[2].angle.getRadians());
+        double a = velocities[3].velocity * Math.cos(velocities[3].angle.getRadians());
+        double b = velocities[0].velocity * Math.cos(velocities[0].angle.getRadians());
+        double c = velocities[1].velocity * Math.sin(velocities[1].angle.getRadians());
+        double d = velocities[2].velocity * Math.sin(velocities[2].angle.getRadians());
         double r = Math.sqrt(length * length + width * width);
 
         // Calculate forward, strafe, and rotation
