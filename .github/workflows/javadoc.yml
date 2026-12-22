@@ -1,6 +1,9 @@
 name: Javadoc
 
-on: [push]
+on:
+  push:
+    branches-ignore:
+      - '2027'
 
 jobs:
   build-javadoc:

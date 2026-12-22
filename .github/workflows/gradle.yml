@@ -1,7 +1,10 @@
 name: Java CI
 
-on: [push]
-
+on:
+  push:
+    branches-ignore:
+      - '2027'
+      
 jobs:
   build:
 
@@ -25,3 +28,4 @@ jobs:
         name: test-report
         path: build/reports/tests/test
         if-no-files-found: ignore # If no files were found, the build probably failed
+
