@@ -381,7 +381,7 @@ public class SwerveModule implements Sendable {
         Telemetry.log(moduleString + " Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
         // Display the module angle as calculated using the absolute encoder.
         Telemetry.log(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
-        Telemetry.log(moduleString + " QuadratureEncoder Position", drive.getEncoder().getPosition());
+        Telemetry.log(moduleString + " Encoder Position", drive.getEncoder().getPosition());
         // Display the speed that the robot thinks it is travelling at.
         Telemetry.log(moduleString + " Current Speed", getCurrentSpeed());
         Telemetry.log(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
@@ -479,7 +479,7 @@ public class SwerveModule implements Sendable {
         builder.addDoubleProperty("Incremental Position", () -> turnEncoder.getPosition().getValueAsDouble(), null);
         builder.addDoubleProperty("Absolute Angle (deg)", () -> UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()), null);
         builder.addDoubleProperty("Turn Measured Pos (deg)", this::getModuleAngle, null);
-        builder.addDoubleProperty("QuadratureEncoder Position", drive.getEncoder()::getPosition, null);
+        builder.addDoubleProperty("Encoder Position", drive.getEncoder()::getPosition, null);
         // Display the speed that the robot thinks it is travelling at.
         builder.addDoubleProperty("Current Speed", this::getCurrentSpeed, null);
         builder.addDoubleProperty("Turn Setpoint Pos (deg)", () -> turnPIDController.getSetpoint().position, null);

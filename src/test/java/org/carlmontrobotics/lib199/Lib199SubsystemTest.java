@@ -13,7 +13,7 @@ import org.wpilib.command2.CommandScheduler;
 public class Lib199SubsystemTest {
 
     @Test
-    public void utilityPeriodic() {
+    public void testPeriodic() {
         AtomicInteger counter = new AtomicInteger(0);
         Lib199Subsystem.registerPeriodic(() -> counter.addAndGet(1));
         assertEquals("Periodic method called before CommandScheduler.run", 0, counter.get());

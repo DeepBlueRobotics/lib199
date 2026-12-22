@@ -2,6 +2,8 @@ plugins {
     id "java"
     id "application"
     id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"
+    id "maven-publish"
+    id "eclipse"
 }
 
 java {
@@ -9,6 +11,7 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+group = 'org.carlmontrobotics'
 def ROBOT_MAIN_CLASS = ""
 
 // Define my targets (Systemcore) and artifacts (deployable files)
@@ -77,6 +80,9 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
     testRuntimeOnly 'org.junit.vintage:junit-vintage-engine'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'org.mockito:mockito-core:5.11.0'
+    implementation 'org.apache.commons:commons-csv:1.6'
 }
 
 test {
@@ -94,10 +100,39 @@ deployArtifact.configureApplication(application)
 wpi.java.configureApplication(application)
 wpi.java.configureTestTasks(test)
 
+// Setting up my Jar File.
 jar {
-    from('src') { into 'backup/src' }
-    from('vendordeps') { into 'backup/vendordeps' }
-    from('build.gradle') { into 'backup' }
+    // Note: Do NOT add all the libraries to the jar. Doing so will cause robot programs to have
+    // 2 copies of each of the libraries classes, one from lib199 and one from the robot program.
+    from sourceSets.main.allSource
+
+    // There shouldn't be any duplicate classes.
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+publishing {
+    publications {
+        gpr(MavenPublication) {
+            groupId = 'org.carlmontrobotics'
+            artifactId = 'lib199'
+            version = '4.0.2'
+
+            from components.java
+        }
+    }
+}
+
+// Allow the generated javadocs to link to the documentation of WPILib and vendor libraries
+javadoc {
+    options.with {
+        links 'https://github.wpilib.org/allwpilib/docs/2027/java/'
+        links 'https://www.kauailabs.com/public_files/navx-mxp/apidocs/java/'
+        links 'https://pathplanner.dev/api/java/'
+        links 'https://api.ctr-electronics.com/phoenix/stable/java/'
+        links 'https://api.ctr-electronics.com/phoenix6/stable/java/'
+        links 'https://www.playingwithfusion.com/frc/2022/javadoc/'
+        links 'https://codedocs.revrobotics.com/java/'
+    }
 }
 
 // Configure string concat to always inline compile

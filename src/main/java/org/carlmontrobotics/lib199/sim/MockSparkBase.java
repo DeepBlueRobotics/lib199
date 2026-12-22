@@ -261,7 +261,7 @@ public class MockSparkBase extends MockedMotorBase {
         // return getAlternateEncoder(SparkMaxAlternateEncoder.Type.kQuadrature, countsPerRev);
         if(alternateEncoder == null) {
             if (motor instanceof SparkFlex){
-                System.err.println("Error: Attempted to get Alternate QuadratureEncoder of a SparkFlex: " + motor.getDeviceId());
+                System.err.println("Error: Attempted to get Alternate Encoder of a SparkFlex: " + motor.getDeviceId());
                 return encoder;
             }
             alternateEncoderImpl = new SparkMaxAlternateEncoderSim((SparkMax)motor);
