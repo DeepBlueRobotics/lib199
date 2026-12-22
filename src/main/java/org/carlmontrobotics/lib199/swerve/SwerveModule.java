@@ -331,10 +331,10 @@ public class SwerveModule implements TelemetryLoggable {
 
     /**
      * Gets the current state (speed and angle) of this module.
-     * @return A SwerveModuleState object representing the speed and angle of the module.
+     * @return A SwerveModuleVelocity object representing the speed and angle of the module.
      */
-    public SwerveModuleState getCurrentState() {
-        return new SwerveModuleState(getCurrentSpeed(), Rotation2d.fromDegrees(getModuleAngle()));
+    public SwerveModuleVelocity getCurrentState() {
+        return new SwerveModuleVelocity(getCurrentSpeed(), Rotation2d.fromDegrees(getModuleAngle()));
     }
 
     /**
