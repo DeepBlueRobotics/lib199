@@ -55,6 +55,14 @@ def deployArtifact = deploy.targets.systemcore.artifacts.wpilibJava
 // Set to true to use debug for simulation including JNI
 wpi.java.runSimWithDebugJni = false
 
+def mockitoCore = 'org.mockito:mockito-core:5.25.0'
+configurations {
+    mockitoAgent {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Run existing JUnit 4 tests alongside JUnit 5 on the JUnit Platform.
 dependencies {
@@ -82,13 +90,18 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
-    implementation 'org.mockito:mockito-core:5.11.0'
+    implementation mockitoCore
+    mockitoAgent mockitoCore
     implementation 'org.apache.commons:commons-csv:1.6'
 }
 
 test {
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+
+    // Load the inline mock maker at startup instead of attaching to the running JVM.
+    def agent = configurations.mockitoAgent
+    jvmArgumentProviders.add({ ["-javaagent:" + agent.singleFile] } as CommandLineArgumentProvider)
 }
 
 // Simulation configuration (e.g. environment variables).
