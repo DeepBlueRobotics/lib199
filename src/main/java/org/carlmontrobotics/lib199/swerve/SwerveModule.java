@@ -176,7 +176,7 @@ public class SwerveModule implements TelemetryLoggable {
         this.rollDegSupplier = rollDegSupplier;
         this.pitchDegSupplier = pitchDegSupplier;
 
-        SendableRegistry.addLW(this, "SwerveModule", type.toString());
+        //SendableRegistry.addLW(this, "SwerveModule", type.toString());
 
         //do stuff here
         drive.configure(driveConfig, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
@@ -386,9 +386,31 @@ public class SwerveModule implements TelemetryLoggable {
         if (turnPIDController.getPositionTolerance() != turnTolerance) {
             turnPIDController.setTolerance(turnTolerance);
         }
+        Telemetry.log(moduleString + " Incremental Position", turnEncoder.getPosition().getValueAsDouble());
+        Telemetry.log(moduleString + " Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
+        Telemetry.log(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
+        Telemetry.log(moduleString + " QuadratureEncoder Position", drive.getEncoder().getPosition());
+        Telemetry.log(moduleString + " Current Speed", getCurrentSpeed());
+        Telemetry.log(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
+        Telemetry.log(moduleString + " Turn Setpoint Pos (deg)", turnPIDController.getSetpoint().position);
+        Telemetry.log(moduleString + " Turn Setpoint Vel (dps)", turnPIDController.getSetpoint().velocity);
+        Telemetry.log(moduleString + " Turn Goal Pos (deg)", turnPIDController.getGoal().position);
+        Telemetry.log(moduleString + " Turn Goal Vel (dps)", turnPIDController.getGoal().velocity);
+        Telemetry.log(moduleString + "Antigravitational Acceleration", calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()));
+        Telemetry.log(moduleString + " Turn is at Goal", turnPIDController.atGoal());
+        Telemetry.log(moduleString + "Turn PID Output (Volts)", turnSpeedCorrectionVolts);
+        Telemetry.log(moduleString + "Turn FF Output (Volts)", turnFFVolts);
+        Telemetry.log(moduleString + "Turn Total Output (Volts)", turnVolts);
+
+        TunableDouble drivekPTunable = Tunables.addDouble(moduleString + "Drive kP", drivePIDController.getP());
+        drivePIDController.setP(drivekPTunable.get());
+        TunableDouble drivekDTunable = Tunables.addDouble(moduleString + "Drive kD", drivePIDController.getD());
+        drivePIDController.setD(drivekDTunable.get());
+        TunableDouble driveToleranceTunable = Tunables.addDouble(moduleString + " Drive Tolerance", drivePIDController.getErrorTolerance());
+        drivePIDController.setTolerance(driveToleranceTunable.get());
         TunableDouble kSTunable = Tunables.addDouble(moduleString + "Swerve kS", turnSimpleMotorFeedforward.getKs());
         double kS = kSTunable.get();
-        TunableDouble kVTunable = Tunables.addDouble(moduleString + "Swerve kV", turnSimpleMotorFeedforward.getKa());
+        TunableDouble kVTunable = Tunables.addDouble(moduleString + "Swerve kV", turnSimpleMotorFeedforward.getKv());
         double kV = kVTunable.get();
         TunableDouble kATunable = Tunables.addDouble(moduleString + "Swerve kA", turnSimpleMotorFeedforward.getKa());
         double kA = kATunable.get();
@@ -434,7 +456,7 @@ public class SwerveModule implements TelemetryLoggable {
         
         table.setType("SwerveModule");
         table.log("Incremental Position", turnEncoder.getPosition().getValueAsDouble());
-        table.log("Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbosluteposition().getValueAsDouble()));
+        table.log("Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
         table.log("Turn Measured Pos (deg)", getModuleAngle());
         table.log("QuadratureEncoder Position", drive.getEncoder().getPosition());
         //display speed robot thinks it's driving at
