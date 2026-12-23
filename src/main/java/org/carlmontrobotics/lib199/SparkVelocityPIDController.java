@@ -9,11 +9,12 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.ClosedLoopConfig;
 import org.wpilib.tunable.Tunables;
-import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 
-public class SparkVelocityPIDController {
 
-    @SuppressWarnings("unused")
+public class SparkVelocityPIDController implements TelemetryLoggable{
+
     private final SparkBase spark;
     private final SparkClosedLoopController pidController;
     private final RelativeEncoder encoder;
@@ -41,6 +42,7 @@ public class SparkVelocityPIDController {
         this.kV = kV;
 
         pidController.setSetpoint(targetSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(targetSpeed));
+        initTunables();
     }
 
     public RelativeEncoder getEncoder() {
@@ -81,11 +83,12 @@ public class SparkVelocityPIDController {
         spark.configure(MotorControllerType.getMotorControllerType(spark).createConfig().apply(clConfig), ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
-    public void updateTelemetry() {
-    Telemetry.log(
-        "SparkVelocityPIDController/" + name + "/" + spark.getDeviceId() + "/Current Speed",
-        encoder.getVelocity()
-    );
+    @Override
+    public void logTo(TelemetryTable table) {
+        table.setType("SparkVelocityPIDController");
+        table.log("Current Speed", encoder.getVelocity());
+        table.log("Target Speed", targetSpeed);
+        table.log("Tolerance", tolerance);
     }
 
     public void initTunables() {
