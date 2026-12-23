@@ -360,13 +360,14 @@ public class SwerveModule implements TelemetryLoggable {
      * @deprecated Put this Sendable to SmartDashboard instead
      */
     @Deprecated
+    public void updateSmartDashboard() {
         TunableDouble drivekSTunable = Tunables.addDouble(moduleString + " Drive kS", forwardSimpleMotorFF.getKs());
         double drivekS = drivekSTunable.get();
         TunableDouble drivekVTunable = Tunables.addDouble(moduleString + " Drive kV", forwardSimpleMotorFF.getKv());
         double drivekV = drivekVTunable.get();
         TunableDouble drivekATunable = Tunables.addDouble(moduleString + " Drive kA", forwardSimpleMotorFF.getKa());
         double drivekA = drivekATunable.get();
-        if (forwardSimpleMotorFF.getKs() != drivekS || forwardSimpleMotorFF.getKv() != drivekV || forwardSimpleMotorFF.getKa() != drivekA.get()) {
+        if (forwardSimpleMotorFF.getKs() != drivekS || forwardSimpleMotorFF.getKv() != drivekV || forwardSimpleMotorFF.getKa() != drivekA) {
             forwardSimpleMotorFF = new SimpleMotorFeedforward(drivekS, drivekV, drivekA);
             backwardSimpleMotorFF = new SimpleMotorFeedforward(drivekS, drivekV, drivekA);
         }
@@ -397,49 +398,8 @@ public class SwerveModule implements TelemetryLoggable {
             maxAchievableTurnAccelerationRps2 = 0.5 * turnSimpleMotorFeedforward.maxAchievableAcceleration(12.0, maxAchievableTurnVelocityRps);
         }
     }
-
     public void toggleMode() {
-        if (driveConfigAccessor.getIdleMode() == IdleMode.kBublic void updateSmartDashboard() {
-        // Display the position of the quadrature encoder.
-        Telemetry.log(moduleString + " Incremental Position", turnEncoder.getPosition().getValueAsDouble());
-        // Display the position of the analog encoder.
-        Telemetry.log(moduleString + " Absolute Angle (deg)", UnitConversions.rotationsToDegrees(turnEncoder.getAbsolutePosition().getValueAsDouble()));
-        // Display the module angle as calculated using the absolute encoder.
-        Telemetry.log(moduleString + " Turn Measured Pos (deg)", getModuleAngle());
-        Telemetry.log(moduleString + " QuadratureEncoder Position", drive.getEncoder().getPosition());
-        // Display the speed that the robot thinks it is travelling at.
-        Telemetry.log(moduleString + " Current Speed", getCurrentSpeed());
-        Telemetry.log(moduleString + " Drive is at Goal", drivePIDController.atSetpoint());
-        Telemetry.log(moduleString + " Turn Setpoint Pos (deg)", turnPIDController.getSetpoint().position);
-        Telemetry.log(moduleString + " Turn Setpoint Vel (dps)", turnPIDController.getSetpoint().velocity);
-        Telemetry.log(moduleString + " Turn Goal Pos (deg)", turnPIDController.getGoal().position);
-        Telemetry.log(moduleString + " Turn Goal Vel (dps)", turnPIDController.getGoal().velocity);
-        //Telemetry.log("Gyro Pitch", pitchDegSupplier.get());
-        //Telemetry.log("Gyro Roll", rollDegSupplier.get());
-        Telemetry.log(moduleString + "Antigravitational Acceleration", calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get()));
-        Telemetry.log(moduleString + " Turn is at Goal", turnPIDController.atGoal());
-
-        Telemetry.log(moduleString + "Turn PID Output (Volts)", turnSpeedCorrectionVolts);
-        Telemetry.log(moduleString + "Turn FF Output (Volts)", turnFFVolts);
-        Telemetry.log(moduleString + "Turn Total Output (Volts)", turnVolts);
-    }
-        // tuning PID + FF values
-        TunableDouble drivekPTunable = Tunables.addDouble(moduleString + "Drive kP", drivePIDController.getP());
-        double drivekP = drivekPTunable.get();
-        if (drivePIDController.getP() != drivekP) {
-            drivePIDController.setP(drivekP);
-        }
-        TunableDouble drivekDTunable = Tunables.addDouble(moduleString + "Drive kD", drivePIDController.getD());
-        double drivekD = drivekDTunable.get();
-        if (drivePIDController.getD() != drivekD) {
-            drivePIDController.setD(drivekD);
-        }
-        TunableDouble driveToleranceTunable = Tunables.addDouble(moduleString + " Drive Tolerance", drivePIDController.getErrorTolerance());
-        double driveTolerance = driveToleranceTunable.get();
-        if (drivePIDController.getErrorTolerance() != driveTolerance) {
-            drivePIDController.setTolerance(driveTolerance);
-        }
-   rake && turnConfigAccessor.getIdleMode() == IdleMode.kBrake) coast();
+        if (driveConfigAccessor.getIdleMode() == IdleMode.kBrake && turnConfigAccessor.getIdleMode() == IdleMode.kBrake) coast();
         else brake();
     }
 
@@ -515,3 +475,4 @@ public class SwerveModule implements TelemetryLoggable {
     public SwerveModuleSim createSim() {
         return createSim(Pounds.of(114.0/4), 150.0/7, 0.0313);
     }
+}
