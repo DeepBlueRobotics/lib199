@@ -15,7 +15,7 @@ public class TestRules {
                 @Override
                 public void evaluate() throws Throwable {
                     // HAL must be initialized or SimDeviceSim.resetData() will crash and SmartDashboard might not work.
-                    HAL.initialize(500, 0);
+                    HAL.initialize();
                     base.evaluate();
                     HAL.shutdown();
                 }

@@ -9,24 +9,30 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.ClosedLoopConfig;
 import org.wpilib.tunable.Tunables;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryLoggable;
 import org.wpilib.telemetry.TelemetryTable;
 
 
-public class SparkVelocityPIDController implements TelemetryLoggable{
+public class SparkVelocityPIDController implements TelemetryLoggable {
 
     private final SparkBase spark;
     private final SparkClosedLoopController pidController;
     private final RelativeEncoder encoder;
     private final String name;
+    private final String prefix;
     private double targetSpeed, tolerance;
     private double currentP, currentI, currentD, kS, kV;
 
+    /**
+     * Controls the velocity of a REV Spark motor controller using PID and feedforward.
+     */
     public SparkVelocityPIDController(String name, SparkBase spark, double defaultP, double defaultI, double defaultD, double kS, double kV, double targetSpeed, double tolerance) {
         this.spark = spark;
         this.pidController = spark.getClosedLoopController();
         this.encoder = spark.getEncoder();
         this.name = name;
+        this.prefix = "SparkVelocityPIDController/" + name + "/" + spark.getDeviceId();
         this.targetSpeed = targetSpeed;
         this.tolerance = tolerance;
 
@@ -43,6 +49,9 @@ public class SparkVelocityPIDController implements TelemetryLoggable{
 
         pidController.setSetpoint(targetSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(targetSpeed));
         initTunables();
+        TelemetryTable defaultTable = Telemetry.getTable(prefix);
+        Lib199Subsystem.registerPeriodic(() -> logTo(defaultTable));
+
     }
 
     public RelativeEncoder getEncoder() {
@@ -92,8 +101,6 @@ public class SparkVelocityPIDController implements TelemetryLoggable{
     }
 
     public void initTunables() {
-        String prefix = "SparkVelocityPIDController/" + name
-            + "/" + spark.getDeviceId();
         Tunables.publishDouble(prefix + "/P",
             () -> currentP,
             p -> {

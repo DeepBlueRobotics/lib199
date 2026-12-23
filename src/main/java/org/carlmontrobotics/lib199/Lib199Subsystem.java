@@ -8,6 +8,9 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.networktables.NetworkTableInstance;
 
+/**
+ * A {@link Mechanism} that handles periodic methods
+ */
 public class Lib199Subsystem implements Mechanism {
 
     private static final Lib199Subsystem INSTANCE = new Lib199Subsystem();

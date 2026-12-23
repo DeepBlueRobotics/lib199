@@ -17,8 +17,6 @@ import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.networktables.NetworkTableEntry;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
 
 public class Limelight {
 

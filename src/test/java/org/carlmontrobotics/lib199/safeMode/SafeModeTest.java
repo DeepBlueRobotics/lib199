@@ -13,10 +13,9 @@ import org.carlmontrobotics.lib199.testUtils.TestRules;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.NetworkTableInstance;
 
 public class SafeModeTest {
 
@@ -26,21 +25,23 @@ public class SafeModeTest {
 
     @Test
     public void testSafeModeEnableDisable() {
+        BooleanEntry safeModeEntry = NetworkTableInstance.getDefault().getBooleanTopic("/Safe Mode").getEntry(false);
+
         SafeMode.enable();
         assertTrue(SafeMode.isEnabled());
-        assertTrue(SmartDashboard.getBoolean("Safe Mode", false));
+        assertTrue(safeModeEntry.get(false));
 
         SafeMode.disable();
         assertFalse(SafeMode.isEnabled());
-        assertFalse(SmartDashboard.getBoolean("Safe Mode", true));
+        assertFalse(safeModeEntry.get(true));
 
-        Telemetry.log("Safe Mode", false);
+        safeModeEntry.set(false);
         assertFalse(SafeMode.isEnabled());
-        assertFalse(SmartDashboard.getBoolean("Safe Mode", true));
+        assertFalse(safeModeEntry.get(true));
 
-        Telemetry.log("Safe Mode", true);
+        safeModeEntry.set(true);
         assertTrue(SafeMode.isEnabled());
-        assertTrue(SmartDashboard.getBoolean("Safe Mode", false));
+        assertTrue(safeModeEntry.get(false));
     }
 
     @Test
@@ -49,17 +50,18 @@ public class SafeModeTest {
         AtomicInteger disabledCounter = new AtomicInteger(0);
 
         SafeMode.disable(); // The callbacks only get called when the state changes, so we need to start in a known state
+        Scheduler.getDefault().run();
 
         SafeMode.onEnabled(() -> enabledCounter.incrementAndGet());
         SafeMode.onDisabled(() -> disabledCounter.incrementAndGet());
 
         SafeMode.enable();
-        CommandScheduler.getInstance().run();
+        Scheduler.getDefault().run();
         assertEquals(1, enabledCounter.get());
         assertEquals(0, disabledCounter.get());
 
         SafeMode.disable();
-        CommandScheduler.getInstance().run();
+        Scheduler.getDefault().run();
         assertEquals(1, enabledCounter.get());
         assertEquals(1, disabledCounter.get());
     }
@@ -86,6 +88,4 @@ public class SafeModeTest {
         assertEquals(2, safeInt.getAsInt());
         assertEquals(2L, safeLong.getAsLong());
     }
-
-
 }

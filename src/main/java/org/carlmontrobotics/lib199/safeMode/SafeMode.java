@@ -17,12 +17,8 @@ import org.carlmontrobotics.lib199.Mocks;
 import org.wpilib.networktables.BooleanEntry;
 import org.wpilib.networktables.BooleanSubscriber;
 import org.wpilib.networktables.BooleanTopic;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.driverstation.GenericHID;
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
-import org.wpilib.command2.CommandScheduler;
-
 /**
  * A class that keeps track of safe-mode state and provides functions to access common safe-mode features
  *
@@ -37,14 +33,13 @@ public class SafeMode {
     // NetworkTables doesn't like it when we use the same subscriber for isEnabled() and updateCallbacks()
     // My guess is that readQueueValues() interferes with the get() call
     private static BooleanSubscriber enabledListener;
-
     static {
-        Telemetry.log("Safe Mode", false);
-        BooleanTopic safeModeTopic = new BooleanTopic(SmartDashboard.getEntry("Safe Mode").getTopic());
+        BooleanTopic safeModeTopic = NetworkTableInstance.getDefault().getBooleanTopic("/Safe Mode");
         safeModeStatus = safeModeTopic.getEntry(false);
+        safeModeStatus.set(false);
         enabledListener = safeModeTopic.subscribe(false);
 
-        // Call updateCallbacks synchronously with the CommandScheduler
+        // Call updateCallbacks synchronously with the Scheduler
         Lib199Subsystem.registerPeriodic(SafeMode::updateCallbacks);
     }
 
@@ -89,7 +84,7 @@ public class SafeMode {
      *
      * A couple notes about the state of the callback function:
      * 1. This function is thread-safe
-     * 2. The callback function will be called synchronously with the CommandScheduler (unless you call {@link #updateCallbacks()} from another thread)
+     * 2. The callback function will be called synchronously with the Scheduler (unless you call {@link #updateCallbacks()} from another thread)
      * 3. The callback function may be called multiple times in a row, even if the safe-mode state has not changed
      * 4. The callback function will not be called if safe-mode is not enabled
      * 5. The callback function will be called if safe-mode is enabled unless safe-mode is re-disabled before a periodic update
@@ -106,7 +101,7 @@ public class SafeMode {
      *
      * A couple notes about the state of the callback function:
      * 1. This function is thread-safe
-     * 2. The callback function will be called synchronously with the CommandScheduler (unless you call {@link #updateCallbacks()} from another thread)
+     * 2. The callback function will be called synchronously with the Scheduler (unless you call {@link #updateCallbacks()} from another thread)
      * 3. The callback function may be called multiple times in a row, even if the safe-mode state has not changed
      * 4. The callback function will not be called if safe-mode is not disabled
      * 5. The callback function will be called if safe-mode is disabled unless safe-mode is re-enabled before a periodic update
@@ -120,9 +115,9 @@ public class SafeMode {
 
     /**
      * Calls the callbacks for safe-mode state changes if necessary.
-     * It should not be necessary to call this function manually as it is automatically invoked as part of the robot's periodic loop via {@link CommandScheduler}.
+     * It should not be necessary to call this function manually as it is automatically invoked as part of the robot's periodic loop via {@link org.wpilib.command3.Scheduler}.
      *
-     * While this function is thread-safe, if you call it from another thread, the callbacks may not be called synchronously with the {@link CommandScheduler}.
+     * While this function is thread-safe, if you call it from another thread, the callbacks may not be called synchronously with the {@link org.wpilib.command3.Scheduler}.
      */
     public static void updateCallbacks() {
         boolean stateChanged = enabledListener.readQueueValues().length != 0;
@@ -208,12 +203,10 @@ public class SafeMode {
     /**
      * Creates a {@link GenericHID} which alters its outputs while safe-mode is enabled bassed on an underlying {@link GenericHID} implementation.
      *
-     * @param <T> The type of the underlying {@link GenericHID}
      * @param joystick The underlying {@link GenericHID} implementation
      * @return A {@link GenericHID} of the same type and based on the given joystick which alters its outputs while safe-mode is enabled
      */
-    @SuppressWarnings("unchecked")
-    public static <T extends GenericHID> T makeSafe(T joystick) {
+    public static GenericHID makeSafe(GenericHID joystick) {
         safeDisabledAxes.putIfAbsent(joystick.getPort(), createEmptyThreadSafeSet());
         safeDisabledButtons.putIfAbsent(joystick.getPort(), createEmptyThreadSafeSet());
         safeScaledAxes.putIfAbsent(joystick.getPort(), new ConcurrentHashMap<>());
@@ -221,7 +214,7 @@ public class SafeMode {
 
         int port = joystick.getPort();
         return Mocks.createMock(
-            (Class<T>) joystick.getClass(),
+            GenericHID.class,
             new SafeJoystick(
                 joystick,
                 safeDisabledButtons.get(port),

@@ -12,7 +12,6 @@ public class EndBlockingCommand {
      * @param command The command to run
      * @return A command that awaits the wrapped command
      */
-
     public static Command wrap(Command command) {
         return Command.noRequirements(coroutine -> {
             coroutine.await(command);

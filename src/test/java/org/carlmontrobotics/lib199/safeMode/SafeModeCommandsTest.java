@@ -8,8 +8,8 @@ import org.carlmontrobotics.lib199.testUtils.TestRules;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 
 public class SafeModeCommandsTest {
 
@@ -18,22 +18,22 @@ public class SafeModeCommandsTest {
 
     @Test
     public void testSafeCommand() {
-        testCommand(SafeCommand::new, true, false);
+        testCommand(SafeCommand::wrap, true, false);
     }
 
     @Test
     public void testSafeBlockingCommand() {
-        testCommand(SafeExecuteBlockingCommand::new, true, true);
+        testCommand(SafeExecuteBlockingCommand::wrap, true, true);
     }
 
     @Test
     public void testUnsafeCommand() {
-        testCommand(UnsafeCommand::new, false, false);
+        testCommand(UnsafeCommand::wrap, false, false);
     }
 
     @Test
     public void testUnsafeExecuteBlockingCommand() {
-        testCommand(UnsafeExecuteBlockingCommand::new, false, true);
+        testCommand(UnsafeExecuteBlockingCommand::wrap, false, true);
     }
 
     public void testCommand(Function<Command, Command> constructor, boolean isSafe, boolean staysEnabled) {
@@ -43,12 +43,12 @@ public class SafeModeCommandsTest {
         loggingCommand.reset();
 
         SafeMode.enable();
-        CommandScheduler.getInstance().schedule(command);
-        CommandScheduler.getInstance().run();
+        Scheduler.getDefault().schedule(command);
+        Scheduler.getDefault().run();
         if (isSafe || staysEnabled)
-            assertTrue(command.isScheduled());
+            assertTrue(Scheduler.getDefault().isScheduledOrRunning(command));
         else
-            assertFalse(command.isScheduled());
+            assertFalse(Scheduler.getDefault().isScheduledOrRunning(command));
         if (!staysEnabled) {
             assertEquals(isSafe ? 1 : 0, loggingCommand.getInitializedCount());
             assertEquals(0, loggingCommand.getEndCount());
@@ -56,12 +56,12 @@ public class SafeModeCommandsTest {
         assertEquals(isSafe ? 1 : 0, loggingCommand.getExecuteCount());
 
         SafeMode.disable();
-        CommandScheduler.getInstance().schedule(command);
-        CommandScheduler.getInstance().run();
+        Scheduler.getDefault().schedule(command);
+        Scheduler.getDefault().run();
         if (!isSafe || staysEnabled)
-            assertTrue(command.isScheduled());
+            assertTrue(Scheduler.getDefault().isScheduledOrRunning(command));
         else
-            assertFalse(command.isScheduled());
+            assertFalse(Scheduler.getDefault().isScheduledOrRunning(command));
         if (!staysEnabled) {
             assertEquals(1, loggingCommand.getInitializedCount());
             if(isSafe)
@@ -73,7 +73,7 @@ public class SafeModeCommandsTest {
 
         if(!staysEnabled && !isSafe) {
             SafeMode.enable();
-            CommandScheduler.getInstance().run();
+            Scheduler.getDefault().run();
             assertEquals(1, loggingCommand.getEndCount());
         }
     }

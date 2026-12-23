@@ -4,8 +4,10 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 
 /**
- * A command that only runs when safe-mode is enabled and returns {@code isFinished() = true} otherwise. If safe-mode is disabled, {@code end(true)} will be called.
+ * A command that only runs when safe-mode is enabled and finishes immediately otherwise. 
+ * If safe-mode is disabled, the wrapped command will be canceled.
  */
+
 public final class SafeCommand {
 
     static {

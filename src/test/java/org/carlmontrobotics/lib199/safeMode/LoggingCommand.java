@@ -7,7 +7,7 @@ import org.wpilib.command3.Coroutine;
 import org.wpilib.command3.Mechanism;
 
 /**
- * A command that counts how many times it has been initialized, executed, and ended for the purposes of testing safe mode functionality.
+ * A {@link Command} that counts how many times it has been initialized, executed, and ended for the purposes of testing safe mode functionality.
  *
  * @see SafeModeCommandsTest
  */

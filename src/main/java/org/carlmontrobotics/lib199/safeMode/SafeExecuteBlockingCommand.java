@@ -1,27 +1,37 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.WrapperCommand;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 
 /**
- * A command that only runs its {@link #execute()} method when safe-mode is enabled, and continues running as long as the underlying command is not finished.
- *
- * Keep in mind that this does not block calls to {@link #initialize()} or {@link #end(boolean)}, so it is not appropriate for wrapping commands such as {@link org.wpilib.command2.InstantCommand}.
- * It is intended for cases where the command should keep running such as a default command where {@link #isFinished()} must always return {@code false}
+ * A command that only runs the wrapped command when safe-mode is enabled, and continues running as long as the underlying command is not finished.
+ * If safe-mode is disabled, the wrapped command will be canceled and restarted when safe-mode is re-enabled.
  */
-public class SafeExecuteBlockingCommand extends WrapperCommand {
+public class SafeExecuteBlockingCommand {
 
     static {
         SafeMode.ensureInitialized();
     }
 
-    public SafeExecuteBlockingCommand(Command command) {
-        super(command);
-    }
+    private SafeExecuteBlockingCommand() {}
 
-    @Override
-    public void execute() {
-        if(SafeMode.isEnabled()) super.execute();
+    public static Command wrap(Command command) {
+        return Command.noRequirements(coroutine -> {
+            while (true) {
+                while (!SafeMode.isEnabled()) {
+                    coroutine.yield();
+                }
+                Command wrappedCommand = EndBlockingCommand.wrap(command);
+                coroutine.fork(wrappedCommand);
+                while (Scheduler.getDefault().isScheduledOrRunning(wrappedCommand) && SafeMode.isEnabled()) {
+                    coroutine.yield();
+                }
+                if (SafeMode.isEnabled()) {
+                    return;
+                }
+                coroutine.yield();
+            }
+        }).named("SafeExecuteBlocking(" + command.name() + ")");
     }
 
 }

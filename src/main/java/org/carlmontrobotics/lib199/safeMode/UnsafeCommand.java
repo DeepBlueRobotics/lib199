@@ -1,35 +1,30 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.WrapperCommand;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 
 /**
- * A command that only runs when safe-mode is disabled and returns {@code isFinished() = true} otherwise. If safe-mode is enabled, {@code end(true)} will be called.
+ * A command that only runs when safe-mode is disabled and finishes immediately otherwise.
+ * If safe-mode is enabled, the wrapped command will be canceled.
  */
-public class UnsafeCommand extends WrapperCommand {
+public class UnsafeCommand {
 
     static {
         SafeMode.ensureInitialized();
     }
 
-    public UnsafeCommand(Command command) {
-        super(new EndBlockingCommand(command));
-    }
+    private UnsafeCommand() {}
 
-    @Override
-    public void initialize() {
-        if(!SafeMode.isEnabled()) super.initialize();
+    public static Command wrap(Command command) {
+        return Command.noRequirements(coroutine -> {
+            if (SafeMode.isEnabled()) {
+                return;
+            }
+            Command wrappedCommand = EndBlockingCommand.wrap(command);
+            coroutine.fork(wrappedCommand);
+            while (Scheduler.getDefault().isScheduledOrRunning(wrappedCommand) && !SafeMode.isEnabled()) {
+                coroutine.yield();
+            }
+        }).named("Unsafe(" + command.name() + ")");
     }
-
-    @Override
-    public void execute() {
-        if(!SafeMode.isEnabled()) super.execute();
-    }
-
-    @Override
-    public boolean isFinished() {
-        if(SafeMode.isEnabled()) end(true);
-        return SafeMode.isEnabled() || super.isFinished();
-    }
-
 }
