@@ -1,34 +1,36 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import org.wpilib.command2.Command;
+import java.util.Set;
+
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Coroutine;
+import org.wpilib.command3.Mechanism;
 
 /**
  * A command that counts how many times it has been initialized, executed, and ended for the purposes of testing safe mode functionality.
  *
  * @see SafeModeCommandsTest
  */
-public class LoggingCommand extends Command {
+public class LoggingCommand implements Command {
 
     private int initializedCount = 0, executeCount = 0, endCount = 0;
 
     @Override
-    public void initialize() {
+    public void run(Coroutine coroutine) {
         initializedCount++;
-    }
-
-    @Override
-    public void execute() {
-        executeCount++;
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        endCount++;
+        try {
+            while (true) {
+                executeCount++;
+                coroutine.yield();
+            }
+        } finally {
+            endCount++;
+        }
     }
 
     /**
-     * Resets the initialized and execute counts to zero.
-     */
+    * Resets the initialized, execute, and end counts to zero.
+    */
     public void reset() {
         initializedCount = executeCount = endCount = 0;
     }
@@ -55,13 +57,12 @@ public class LoggingCommand extends Command {
     }
 
     @Override
-    public boolean isFinished() {
-        return false;
+    public Set<Mechanism> requirements() {
+        return Set.of();
     }
 
     @Override
-    public boolean runsWhenDisabled() {
-        return true;
+    public String name() {
+        return "LoggingCommand";
     }
-
 }
