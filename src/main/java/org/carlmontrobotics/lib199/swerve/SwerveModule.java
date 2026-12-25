@@ -29,11 +29,8 @@ import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryLoggable;
 import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.TunableBoolean;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
-import org.wpilib.tunable.Selectable;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.MotorControllerType;
 
@@ -64,6 +61,9 @@ public class SwerveModule implements TelemetryLoggable {
     private double turnSpeedCorrectionVolts, turnFFVolts, turnVolts;
     private double maxTurnVelocityWithoutTippingRps;
 
+    private final double drivePositionFactor;
+    private final double driveVelocityFactor;
+
     MotorControllerType driveMotorType;
     MotorControllerType turnMotorType;
 
@@ -91,11 +91,8 @@ public class SwerveModule implements TelemetryLoggable {
         driveConfig.inverted(config.driveInversion[arrIndex]);
         turnConfig.inverted(config.turnInversion[arrIndex]);
 
-        double drivePositionFactor = config.wheelDiameterMeters * Math.PI / config.driveGearing;
-        final double driveVelocityFactor = drivePositionFactor / 60;
-        driveConfig.encoder
-            .positionConversionFactor(drivePositionFactor)
-            .velocityConversionFactor(driveVelocityFactor);
+        this.drivePositionFactor = config.wheelDiameterMeters * Math.PI / config.driveGearing;
+        this.driveVelocityFactor = this.drivePositionFactor / 60;
 
         maxControllableAccerlationRps2 = 0;
         final double normalForceNewtons = 83.2 /* lbf */ * 4.4482 /* N/lbf */ / 4 /* numModules */;
@@ -130,7 +127,7 @@ public class SwerveModule implements TelemetryLoggable {
         /* offset for 1 relative encoder count */
         drivetoleranceMPerS = (1.0 
             / (double)(driveConfigAccessor.encoder.getCountsPerRevolution()) * drivePositionFactor) 
-            / UnitConversions.millisecondsToSeconds(driveConfigAccessor.encoder.getUvwMeasurementPeriod()* driveConfigAccessor.encoder.getUvwAverageDepth());
+            / UnitConversions.millisecondsToSeconds(driveConfigAccessor.encoder.getQuadratureMeasurementPeriod() * driveConfigAccessor.encoder.getQuadratureAverageDepth());
         drivePIDController.setTolerance(drivetoleranceMPerS);
 
         //System.out.println("Velocity Constant: " + (positionConstant / 60));
@@ -199,9 +196,9 @@ public class SwerveModule implements TelemetryLoggable {
         double actualSpeed = getCurrentSpeed();
         double extraAccel = calculateAntiGravitationalA(pitchDegSupplier.get(), rollDegSupplier.get());
         double targetVoltage = (actualSpeed >= 0 ? forwardSimpleMotorFF : backwardSimpleMotorFF)
-            .calculateWithVelocities(
+            .calculate(
                 actualSpeed,
-                desiredSpeed + extraAccel * TimedRobot.kDefaultPeriod  //m/s + ( m/s^2 * s )
+                desiredSpeed + extraAccel * TimedRobot.DEFAULT_PERIOD  //m/s + ( m/s^2 * s )
             );
         // Use robot characterization as a simple physical model to account for internal resistance, frcition, etc.
         // Add a PID adjustment for error correction (also "drives" the actual speed to the desired speed)
@@ -347,11 +344,11 @@ public class SwerveModule implements TelemetryLoggable {
     }
 
     public double getCurrentDistance() {
-        return drive.getEncoder().getPosition();
+        return drive.getEncoder().getPosition().get() * drivePositionFactor;
     }
 
     public double getCurrentSpeed() {
-        return drive.getEncoder().getVelocity();
+        return drive.getEncoder().getVelocity().get() * driveVelocityFactor;
     }
 
     /**
