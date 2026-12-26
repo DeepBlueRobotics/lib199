@@ -18,14 +18,15 @@ public class LoggingCommand implements Command {
     @Override
     public void run(Coroutine coroutine) {
         initializedCount++;
-        try {
-            while (true) {
-                executeCount++;
-                coroutine.yield();
-            }
-        } finally {
-            endCount++;
+        while (true) {
+            executeCount++;
+            coroutine.yield();
         }
+    }
+
+    @Override
+    public void onExit() {
+        endCount++;
     }
 
     /**

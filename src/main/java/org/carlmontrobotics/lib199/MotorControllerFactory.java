@@ -202,7 +202,7 @@ public class MotorControllerFactory {
       .minOutput(-1)
       .maxOutput(1)
       .pid(0,0,0)
-      .velocityFF(0);
+      .feedforward.kV(0);
 
     return config;
   }

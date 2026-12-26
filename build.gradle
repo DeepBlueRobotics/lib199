@@ -153,3 +153,22 @@ javadoc {
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
 }
+
+tasks.named('compileJava') {
+    include '**/Lib199Subsystem.java'
+    include '**/Mocks.java'
+    include '**/safeMode/SafeJoystick.java'
+    include '**/safeMode/SafeMode.java'
+    include '**/safeMode/SafeCommand.java'
+    include '**/safeMode/SafeExecuteBlockingCommand.java'
+    include '**/safeMode/UnsafeCommand.java'
+    include '**/safeMode/UnsafeExecuteBlockingCommand.java'
+    include '**/safeMode/EndBlockingCommand.java'
+}
+
+tasks.named('compileTestJava') {
+    include '**/safeMode/SafeModeCommandsTest.java'
+    include '**/safeMode/LoggingCommand.java'
+    include '**/safeMode/EndBlockingCommandTest.java'
+    include '**/testUtils/**'
+}

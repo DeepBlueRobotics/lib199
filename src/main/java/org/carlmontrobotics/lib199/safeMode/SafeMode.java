@@ -43,6 +43,15 @@ public class SafeMode {
         Lib199Subsystem.registerPeriodic(SafeMode::updateCallbacks);
     }
 
+    static void removeOnEnabled(Runnable runnable) {
+        onSafeModeEnabled.remove(runnable);
+    }
+
+    static void removeOnDisabled(Runnable runnable) {
+        onSafeModeDisabled.remove(runnable);
+    }
+
+
     /**
      * Ensures that the static block of this class is called, setting up safe-mode.
      * It is unlikely that you will need to call this function.

@@ -76,6 +76,5 @@ public class SafeModeCommandsTest {
             Scheduler.getDefault().run();
             assertEquals(1, loggingCommand.getEndCount());
         }
-    }
-
+    } 
 }
