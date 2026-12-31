@@ -27,6 +27,7 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * Add your docs here.
@@ -56,6 +57,7 @@ public class MotorControllerFactory {
 
     return talon;
   }
+
   /**
    * This class returns a SparkBase, initialized to either a SparkMax or SparkFlex depending on the {@link MotorConfig#controllerType}.
    * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(int, MotorConfig)} or {@link MotorControllerFactory#createSparkFlex(int)} to get a SparkMax or SparkFlex object.
@@ -64,8 +66,8 @@ public class MotorControllerFactory {
    * @param id the port of the motor controller
    * @param motorConfig the motor configuration to use
    */
-  public static SparkBase createSpark(int id, MotorConfig motorConfig) {
-    return createSpark(id, motorConfig, sparkConfig(motorConfig));
+  public static SparkBase createSpark(CANPort canPort, int id, MotorConfig motorConfig) {
+    return createSpark(canPort, id, motorConfig, sparkConfig(motorConfig));
   }
   /**
    * This class returns a SparkBase, initialized to either a SparkMax or SparkFlex depending on the {@link MotorConfig#controllerType}.
@@ -76,12 +78,12 @@ public class MotorControllerFactory {
    * @param motorConfig the motor configuration to use
    * @param config the custom SparkBase configuration to apply instead of the default for the motorConfig
    */
-  public static SparkBase createSpark(int id, MotorConfig motorConfig, SparkBaseConfig config) {
+  public static SparkBase createSpark(CANPort canPort, int id, MotorConfig motorConfig, SparkBaseConfig config) {
     switch(motorConfig.controllerType){
       case SPARK_MAX:
-        return createSparkMax(id, motorConfig, config);
+        return createSparkMax(canPort, id, motorConfig, config);
       case SPARK_FLEX:
-        return createSparkFlex(id, motorConfig, config);
+        return createSparkFlex(canPort, id, motorConfig, config);
       default:
         return null;
     }
@@ -93,8 +95,8 @@ public class MotorControllerFactory {
    * @param id the port of the motor controller
    * @param motorConfig either MotorConfig.NEO or MotorConfig.NEO_550
    */
-  public static SparkMax createSparkMax(int id, MotorConfig motorConfig) {
-    return createSparkMax(id, motorConfig, sparkConfig(motorConfig));
+  public static SparkMax createSparkMax(CANPort canPort, int id, MotorConfig motorConfig) {
+    return createSparkMax(canPort, id, motorConfig, sparkConfig(motorConfig));
   }
   /**
    * Create a sparkMax controller (NEO or 550) with custom settings.
@@ -102,10 +104,10 @@ public class MotorControllerFactory {
    * @param id the port of the motor controller
    * @param config the custom config to set
    */
-  public static SparkMax createSparkMax(int id, MotorConfig motorConfig, SparkBaseConfig config) {
+  public static SparkMax createSparkMax(CANPort canPort, int id, MotorConfig motorConfig, SparkBaseConfig config) {
     SparkMax spark;
     if (RobotBase.isReal()) {
-      spark = new SparkMax(id, SparkLowLevel.MotorType.kBrushless);
+      spark = new SparkMax(canPort, id, SparkLowLevel.MotorType.kBrushless);
     } else {
       spark = MockSparkMax.createMockSparkMax(id, SparkLowLevel.MotorType.kBrushless, MockSparkMax.NEOType.NEO);
     }
@@ -125,8 +127,8 @@ public class MotorControllerFactory {
    * 
    * @param id the port of the motor controller
    */
-  public static SparkFlex createSparkFlex(int id) {
-    return createSparkFlex(id, MotorConfig.NEO_VORTEX, sparkConfig(MotorConfig.NEO_VORTEX));
+  public static SparkFlex createSparkFlex(CANPort canPort, int id, MotorConfig motorConfig) {
+    return createSparkFlex(canPort, id, motorConfig, sparkConfig(motorConfig));
   }
   /**
    * Create a sparkFlex controller (VORTEX) with custom settings.
@@ -134,10 +136,10 @@ public class MotorControllerFactory {
    * @param id the port of the motor controller
    * @param config the custom config to set
    */
-  public static SparkFlex createSparkFlex(int id, MotorConfig motorConfig, SparkBaseConfig config) {
+  public static SparkFlex createSparkFlex(CANPort canPort, int id, MotorConfig motorConfig, SparkBaseConfig config) {
     SparkFlex spark;
     if (RobotBase.isReal()) {
-      spark = new SparkFlex(id, SparkLowLevel.MotorType.kBrushless);
+      spark = new SparkFlex(canPort, id, SparkLowLevel.MotorType.kBrushless);
     } else {
       spark = MockSparkFlex.createMockSparkFlex(id, SparkLowLevel.MotorType.kBrushless);
     }
@@ -196,13 +198,11 @@ public class MotorControllerFactory {
     //configs that apply to all motors
     config.idleMode(IdleMode.kBrake);
     config.voltageCompensation(12);
-    config.smartCurrentLimit(motorConfig.currentLimitAmps);
-
+    config.smartCurrentLimit(motorConfig.currentLimitAmps); 
     config.closedLoop
       .minOutput(-1)
       .maxOutput(1)
-      .pid(0,0,0)
-      .feedforward.kV(0);
+      .pid(0,0,0);
 
     return config;
   }
