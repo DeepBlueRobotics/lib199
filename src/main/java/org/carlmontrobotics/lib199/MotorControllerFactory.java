@@ -60,9 +60,10 @@ public class MotorControllerFactory {
 
   /**
    * This class returns a SparkBase, initialized to either a SparkMax or SparkFlex depending on the {@link MotorConfig#controllerType}.
-   * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(int, MotorConfig)} or {@link MotorControllerFactory#createSparkFlex(int)} to get a SparkMax or SparkFlex object.
+   * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(CANPort,  int, MotorConfig)} or {@link MotorControllerFactory#createSparkFlex(CANPort,  int, MotorConfig)} to get a SparkMax or SparkFlex object.
    * To use the configAccessor, use {@link MotorControllerFactory#getConfigAccessor(SparkBase)}
    * 
+   * @param canPort the CAN port to use for the motor controller
    * @param id the port of the motor controller
    * @param motorConfig the motor configuration to use
    */
@@ -71,9 +72,10 @@ public class MotorControllerFactory {
   }
   /**
    * This class returns a SparkBase, initialized to either a SparkMax or SparkFlex depending on the {@link MotorConfig#controllerType}.
-   * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(int, MotorConfig, SparkBaseConfig)} or {@link MotorControllerFactory#createSparkFlex(int, MotorConfig, SparkBaseConfig)} to get a SparkMax or SparkFlex object.
+   * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(CANPort,  int, MotorConfig, SparkBaseConfig)} or {@link MotorControllerFactory#createSparkFlex(CANPort,  int, MotorConfig, SparkBaseConfig)} to get a SparkMax or SparkFlex object.
    * To use the configAccessor, use {@link MotorControllerFactory#getConfigAccessor(SparkBase)}
    * 
+   * @param canPort the CAN port to use for the motor controller
    * @param id the port of the motor controller
    * @param motorConfig the motor configuration to use
    * @param config the custom SparkBase configuration to apply instead of the default for the motorConfig
@@ -92,6 +94,7 @@ public class MotorControllerFactory {
   /**
    * Create a default sparkMax controller (NEO or 550).
    * 
+   * @param canPort the CAN port to use for the motor controller
    * @param id the port of the motor controller
    * @param motorConfig either MotorConfig.NEO or MotorConfig.NEO_550
    */
@@ -101,7 +104,9 @@ public class MotorControllerFactory {
   /**
    * Create a sparkMax controller (NEO or 550) with custom settings.
    * 
+   * @param canPort the CAN port to use for the motor controller
    * @param id the port of the motor controller
+   * @param motorConfig either MotorConfig.NEO or MotorConfig.NEO_550
    * @param config the custom config to set
    */
   public static SparkMax createSparkMax(CANPort canPort, int id, MotorConfig motorConfig, SparkBaseConfig config) {
@@ -125,7 +130,9 @@ public class MotorControllerFactory {
   /**
    * Create a default SparkFlex-Vortex controller.  
    * 
+   * @param canPort the CAN port to use for the motor controller
    * @param id the port of the motor controller
+   * @param motorConfig the config for the specific type of motor (ex: MotorConfig.NEO, MotorConfig.NEO_VORTEX, etc)
    */
   public static SparkFlex createSparkFlex(CANPort canPort, int id, MotorConfig motorConfig) {
     return createSparkFlex(canPort, id, motorConfig, sparkConfig(motorConfig));
@@ -133,6 +140,8 @@ public class MotorControllerFactory {
   /**
    * Create a sparkFlex controller (VORTEX) with custom settings.
    * 
+   * @param canPort the CAN port to use for the motor controller
+   * @param motorConfig the config for the specific type of motor (ex: MotorConfig.NEO, MotorConfig.NEO_VORTEX, etc)
    * @param id the port of the motor controller
    * @param config the custom config to set
    */
