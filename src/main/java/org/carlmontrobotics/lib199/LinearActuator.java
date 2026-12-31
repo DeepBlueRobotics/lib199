@@ -6,20 +6,24 @@ public class LinearActuator extends PWM {
 
     private final int minLength, maxLength;
 
+    private static final int MIN_PULSE = 1000;
+    private static final int MAX_PULSE = 2000;
+
     public LinearActuator(int channel, int minLength, int maxLength) {
         super(channel);
         this.minLength = minLength;
         this.maxLength = maxLength;
-        // Our linear actators accept a pulse between 1ms and 2ms
-        setBoundsMicroseconds(2, 0, 0, 0, 1);
     }
 
     public void set(double value) {
-        setPosition(value);
+        value = Math.clamp(value, 0.0, 1.0);
+
+        setPulseTimeMicroseconds((int) Math.round(
+            MIN_PULSE + value * (MAX_PULSE - MIN_PULSE)
+        ));
     }
 
     public void setLength(double length) {
-        // Get the length as a percentage of maxLength
         set((length - minLength) / (maxLength - minLength));
     }
 
@@ -28,7 +32,6 @@ public class LinearActuator extends PWM {
     }
 
     public double get() {
-        return getPosition();
+        return Math.clamp((double) (getPulseTimeMicroseconds() - MIN_PULSE) / (MAX_PULSE - MIN_PULSE), 0.0, 1.0);
     }
-
 }
