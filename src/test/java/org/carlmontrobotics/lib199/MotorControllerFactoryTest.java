@@ -23,8 +23,6 @@ public class MotorControllerFactoryTest extends ErrStreamTest {
     @Test
     // AutoClosable.close() throws Exception
     public void testCreateNoErrors() throws Exception {
-        // Call close to free PWM ports
-        ((AutoCloseable)MotorControllerFactory.createTalon(0)).close();
 
         MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 2, MotorConfig.NEO);
         MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 3, MotorConfig.NEO, MotorControllerFactory.sparkConfig(MotorConfig.NEO));

@@ -10,11 +10,6 @@ package org.carlmontrobotics.lib199;
 import org.carlmontrobotics.lib199.sim.MockSparkFlex;
 import org.carlmontrobotics.lib199.sim.MockSparkMax;
 
-import org.carlmontrobotics.lib199.sim.MockTalonSRX;
-
-import com.ctre.phoenix.motorcontrol.NeutralMode;
-import com.ctre.phoenix.motorcontrol.can.WPI_TalonSRX;
-import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkFlex;
@@ -33,31 +28,6 @@ import org.wpilib.hardware.bus.CANPort;
  * Add your docs here.
  */
 public class MotorControllerFactory {
-  public static WPI_TalonSRX createTalon(int id) {
-    WPI_TalonSRX talon;
-    if (RobotBase.isReal()) {
-        talon = new WPI_TalonSRX(id);
-    } else {
-        talon = MockTalonSRX.createMockTalonSRX(id);
-    }
-
-    // Put all configurations for the talon motor controllers in here.
-    // All values are from last year's code.
-    MotorErrors.reportError(talon.configNominalOutputForward(0, 10));
-    MotorErrors.reportError(talon.configNominalOutputReverse(0, 10));
-    MotorErrors.reportError(talon.configPeakOutputForward(1, 10));
-    MotorErrors.reportError(talon.configPeakOutputReverse(-1, 10));
-    MotorErrors.reportError(talon.configPeakCurrentLimit(0, 0));
-    MotorErrors.reportError(talon.configPeakCurrentDuration(0, 0));
-    // 40 Amps is the amp limit of a CIM. lThe PDP has 40 amp circuit breakers,
-    MotorErrors.reportError(talon.configContinuousCurrentLimit(30, 0));
-    talon.enableCurrentLimit(true);
-    MotorErrors.reportError(talon.configNeutralDeadband(0.001, 10));
-    talon.setNeutralMode(NeutralMode.Brake);
-
-    return talon;
-  }
-
   /**
    * This class returns a SparkBase, initialized to either a SparkMax or SparkFlex depending on the {@link MotorConfig#controllerType}.
    * Note that SparkBase lacks some of the functionality of SparkMax and SparkFlex, use {@link MotorControllerFactory#createSparkMax(CANPort,  int, MotorConfig)} or {@link MotorControllerFactory#createSparkFlex(CANPort,  int, MotorConfig)} to get a SparkMax or SparkFlex object.
