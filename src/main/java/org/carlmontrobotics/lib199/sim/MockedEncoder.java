@@ -65,17 +65,17 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     public MockedEncoder(SimDevice device, int countsPerRev, boolean analog,
             boolean absolute, boolean useRps) {
         this.device = device;
-        position = device.createDouble("position", Direction.kInput, 0); // Rotations
-        velocity = device.createDouble("velocity", Direction.kInput, 0); // Rotations per *second*
+        position = device.createDouble("position", Direction.INPUT, 0); // Rotations
+        velocity = device.createDouble("velocity", Direction.INPUT, 0); // Rotations per *second*
         if (analog) {
-            voltage = device.createDouble("voltage", Direction.kInput, 0);
+            voltage = device.createDouble("voltage", Direction.INPUT, 0);
         } else {
             voltage = null;
         }
         this.countsPerRev = countsPerRev;
         this.absolute = absolute;
         this.useRps = useRps;
-        init = device.createBoolean("init", Direction.kOutput, true);
+        init = device.createBoolean("init", Direction.OUTPUT, true);
     }
 
     @Override

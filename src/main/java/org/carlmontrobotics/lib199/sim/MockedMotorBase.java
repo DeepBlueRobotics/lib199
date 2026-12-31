@@ -45,11 +45,11 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
     public MockedMotorBase(String type, int port) {
         device = SimDevice.create("CANMotor:" + type, port);
         this.port = port;
-        speed = device.createDouble("percentOutput", Direction.kOutput, 0.0);
-        neutralDeadband = device.createDouble("neutralDeadband", Direction.kOutput, 0.04);
-        brakeModeEnabled = device.createBoolean("brakeMode", Direction.kOutput, true);
-        currentDraw = device.createDouble("motorCurrent", Direction.kInput, 0.0);
-        busVoltage = device.createDouble("busVoltage", Direction.kInput, defaultNominalVoltage);
+        speed = device.createDouble("percentOutput", Direction.OUTPUT, 0.0);
+        neutralDeadband = device.createDouble("neutralDeadband", Direction.OUTPUT, 0.04);
+        brakeModeEnabled = device.createBoolean("brakeMode", Direction.OUTPUT, true);
+        currentDraw = device.createDouble("motorCurrent", Direction.INPUT, 0.0);
+        busVoltage = device.createDouble("busVoltage", Direction.INPUT, defaultNominalVoltage);
     }
 
     /**

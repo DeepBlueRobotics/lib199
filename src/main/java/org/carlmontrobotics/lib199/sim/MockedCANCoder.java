@@ -24,7 +24,7 @@ public class MockedCANCoder {
     public MockedCANCoder(CANcoder canCoder) {
         port = canCoder.getDeviceID();
         device = SimDevice.create("CANDutyCycle:CANCoder", port);
-        position = device.createDouble("position", Direction.kInput, 0);
+        position = device.createDouble("position", Direction.INPUT, 0);
         sim = canCoder.getSimState();
         deviceSim = new SimDeviceSim("CANDutyCycle:CANCoder", port);
         deviceSim.registerValueChangedCallback(position, new SimValueCallback() {
