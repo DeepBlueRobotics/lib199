@@ -1,17 +1,13 @@
 package org.carlmontrobotics.lib199.swerve;
 
-import org.wpilib.math.util.MathUtil;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.DriverStation;
-import org.wpilib.system.Timer;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.SimDeviceSim;
+import org.wpilib.system.Timer;
 
 public class SwerveModuleSim {
     private SimDeviceSim driveMotorSim, driveEncoderSim, turnMotorSim, turnEncoderSim;
@@ -52,14 +48,16 @@ public class SwerveModuleSim {
     public void update(double dtSecs) {
         drivePhysicsSim.setInputVoltage(RobotState.isEnabled() ? driveMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
         drivePhysicsSim.update(dtSecs);
-        driveEncoderSim.getDouble("position").set(drivePhysicsSim.getAngularPosition()*driveGearing);
-        driveEncoderSim.getDouble("velocity").set(drivePhysicsSim.getAngularVelocityRPM()/60.0*driveGearing);
+        double wheelRotations = UnitConversions.radiansToRotations(drivePhysicsSim.getAngularPosition());
+        double wheelRps = UnitConversions.radiansToRotations(drivePhysicsSim.getAngularVelocity());
+        driveEncoderSim.getDouble("position").set(wheelRotations * driveGearing);
+        driveEncoderSim.getDouble("velocity").set(wheelRps * driveGearing);
 
         turnPhysicsSim.setInputVoltage(RobotState.isEnabled() ? turnMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
         turnPhysicsSim.update(dtSecs);
-        // The -1.0 below is to account for the fact that the CANCoder is mounted such that turning the wheel CCW (as viewed from above) causes
-        // the encoder value to decrease. However the turnPhysicsSim's angular position will *increase* under those circumstances.
-        turnEncoderSim.getDouble("position").set(MathUtil.inputModulus(-1.0 * turnPhysicsSim.getAngularPosition(), -0.5, 0.5));
+        // The CANCoder is mounted so its reading decreases as the module turns counterclockwise.
+        double turnRotations = UnitConversions.radiansToRotations(turnPhysicsSim.getAngularPosition());
+        turnEncoderSim.getDouble("position").set(MathUtil.inputModulus(-turnRotations, -0.5, 0.5));
     }
 
     /**
