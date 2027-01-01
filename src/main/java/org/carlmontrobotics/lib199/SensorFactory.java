@@ -22,6 +22,7 @@ public class SensorFactory {
      * Creates a CANCoder object, linking it to the simulator if necessary
      *
      * @param port The CAN ID of the CANCoder
+     * @param canPort The CANPort to use for the CANCoder
      * @return The CANCoder object
      */
     public static CANcoder createCANCoder(int port, CANPort canPort) {
