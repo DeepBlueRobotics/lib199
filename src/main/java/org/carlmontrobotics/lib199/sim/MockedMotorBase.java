@@ -176,7 +176,7 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
     public abstract double getRequestedSpeed();
 
     @Override
-    public double get() {
+    public double getThrottle() {
         return (isInverted ? -1.0 : 1.0) * requestedSpeedPercent;
     }
 
@@ -190,19 +190,17 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
         return isInverted;
     }
 
-    @Override
     public void disable() {
         disabled = true;
     }
 
-    @Override
     public void stopMotor() {
-        set(0);
+        setThrottle(0);
     }
 
     @Override
     public void setVoltage(double outputVolts) {
-        set(outputVolts / voltageCompensationNominalVoltage);
+        setThrottle(outputVolts / voltageCompensationNominalVoltage);
     }
 
     @Override

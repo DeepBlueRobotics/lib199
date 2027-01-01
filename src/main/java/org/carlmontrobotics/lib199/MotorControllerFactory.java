@@ -85,7 +85,7 @@ public class MotorControllerFactory {
     if (RobotBase.isReal()) {
       spark = new SparkMax(canPort, id, SparkLowLevel.MotorType.kBrushless);
     } else {
-      spark = MockSparkMax.createMockSparkMax(id, SparkLowLevel.MotorType.kBrushless, MockSparkMax.NEOType.NEO);
+      spark = MockSparkMax.createMockSparkMax(canPort, id, SparkLowLevel.MotorType.kBrushless, MockSparkMax.NEOType.NEO);
     }
     MotorErrors.reportError(spark.configure(
       config, 
@@ -121,7 +121,7 @@ public class MotorControllerFactory {
     if (RobotBase.isReal()) {
       spark = new SparkFlex(canPort, id, SparkLowLevel.MotorType.kBrushless);
     } else {
-      spark = MockSparkFlex.createMockSparkFlex(id, SparkLowLevel.MotorType.kBrushless);
+      spark = MockSparkFlex.createMockSparkFlex(canPort, id, SparkLowLevel.MotorType.kBrushless);
     }
     MotorErrors.reportError(spark.configure(
       config, 

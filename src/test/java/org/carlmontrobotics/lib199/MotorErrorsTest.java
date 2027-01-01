@@ -9,9 +9,13 @@ import com.revrobotics.REVLibError;
 import com.revrobotics.sim.SparkSimFaultManager;
 import com.revrobotics.spark.SparkBase.Faults;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.util.Signal;
+
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Tunable;
 import org.wpilib.tunable.Selectable;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.carlmontrobotics.lib199.testUtils.ErrStreamTest;
 import org.junit.Test;
 
@@ -20,7 +24,8 @@ public class MotorErrorsTest extends ErrStreamTest {
 
         public void setTemperature(double temperature);
         public int getSmartCurrentLimit();
-        public double getMotorTemperature();
+        public Signal<Double> getMotorTemperature();
+
         public REVLibError setSmartCurrentLimit(int limit);
 
         public static class Instance {
@@ -41,9 +46,9 @@ public class MotorErrorsTest extends ErrStreamTest {
                 return smartCurrentLimit;
             }
 
-            public double getMotorTemperature() {
-	        	return temperature;
-            }
+            public Signal<Double> getMotorTemperature() {
+                return Signal.of(temperature, 0L);
+}
 
             public REVLibError setSmartCurrentLimit(int limit) {
                 smartCurrentLimit = limit;
@@ -109,7 +114,7 @@ public class MotorErrorsTest extends ErrStreamTest {
     @Test
     public void testFaultReporting() {
         Faults sensorFault = new Faults(4);
-        SparkMax sensorFaultSparkMax = MotorControllerFactory.createSparkMax(1, MotorConfig.NEO, MotorControllerFactory.sparkConfig(MotorConfig.NEO));
+        SparkMax sensorFaultSparkMax = MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 1, MotorConfig.NEO);
         SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(sensorFaultSparkMax);
         sparkSimFaultManager.setFaults(sensorFault);
         errStream.reset();
@@ -123,7 +128,7 @@ public class MotorErrorsTest extends ErrStreamTest {
     @Test
     public void testStickyFaultReporting() {
         Faults sensorFault = new Faults(4);
-        SparkMax stickySensorFaultSparkMax =  MotorControllerFactory.createSparkMax(1, MotorConfig.NEO, MotorControllerFactory.sparkConfig(MotorConfig.NEO));
+        SparkMax stickySensorFaultSparkMax =  MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 1, MotorConfig.NEO);
         SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(stickySensorFaultSparkMax);
         sparkSimFaultManager.setStickyFaults(sensorFault);
         errStream.reset();
@@ -145,32 +150,36 @@ public class MotorErrorsTest extends ErrStreamTest {
 
     private void doTestReportSparkMaxTemp(int id) {
         TemperatureSparkMax spark = (TemperatureSparkMax)Mocks.createMock(SparkMax.class, new TemperatureSparkMax.Instance(id), TemperatureSparkMax.class);
-        String smartDashboardKey = "Port " + id + " Spark Max Temp";
+        String telemetryKey = "Port " + id + " Spark Max Temp";
         MotorErrors.reportSparkTemp((SparkMax)spark, 40);
 
         spark.setTemperature(20);
         spark.setSmartCurrentLimit(50);
         MotorErrors.doReportSparkTemp();
-        assertEquals(20, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+        assertEquals(20, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0), 0.01);
+
         assertEquals(50, spark.getSmartCurrentLimit());
 
         spark.setTemperature(20);
         spark.setSmartCurrentLimit(50);
         MotorErrors.doReportSparkTemp();
-        assertEquals(20, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+        assertEquals(20, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
         assertEquals(50, spark.getSmartCurrentLimit());
 
         if(MotorErrors.kOverheatTripCount > 1) {
             spark.setTemperature(51);
             spark.setSmartCurrentLimit(50);
             MotorErrors.doReportSparkTemp();
-            assertEquals(51, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+            assertEquals(51, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
             assertEquals(50, spark.getSmartCurrentLimit());
 
             spark.setTemperature(20);
             spark.setSmartCurrentLimit(50);
             MotorErrors.doReportSparkTemp();
-            assertEquals(20, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+            assertEquals(20, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
             assertEquals(50, spark.getSmartCurrentLimit());
         }
 
@@ -183,7 +192,8 @@ public class MotorErrorsTest extends ErrStreamTest {
             spark.setTemperature(51);
             spark.setSmartCurrentLimit(50);
             MotorErrors.doReportSparkTemp();
-            assertEquals(51, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+            assertEquals(51, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
         }
 
         assertNotEquals(0, errStream.size());
@@ -192,13 +202,15 @@ public class MotorErrorsTest extends ErrStreamTest {
         spark.setTemperature(51);
         spark.setSmartCurrentLimit(50);
         MotorErrors.doReportSparkTemp();
-        assertEquals(51, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+        assertEquals(51, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
         assertEquals(1, spark.getSmartCurrentLimit());
 
         spark.setTemperature(20);
         spark.setSmartCurrentLimit(50);
         MotorErrors.doReportSparkTemp();
-        assertEquals(20, SmartDashboard.getNumber(smartDashboardKey, 0), 0.01);
+        assertEquals(20, NetworkTableInstance.getDefault().getEntry("/Telemetry/" + telemetryKey).getDouble(0)
+, 0.01);
         assertEquals(1, spark.getSmartCurrentLimit());
 
         assertEquals(0, errStream.size());

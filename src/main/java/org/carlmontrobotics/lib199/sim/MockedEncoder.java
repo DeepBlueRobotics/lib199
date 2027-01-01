@@ -4,6 +4,7 @@ import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.AnalogInput;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
+import com.revrobotics.util.Signal;
 
 import org.wpilib.hardware.hal.SimBoolean;
 import org.wpilib.hardware.hal.SimDevice;
@@ -114,18 +115,20 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     }
 
     @Override
-    public double getPosition() {
+    public Signal<Double> getPosition() {
+        double val;
         if (absolute) {
-            return MathUtil.inputModulus(getRawPosition() + positionOffset, 0, positionConversionFactor);
+            val = MathUtil.inputModulus(getRawPosition() + positionOffset, 0, positionConversionFactor);
         } else {
-            return getRawPosition() + positionOffset;
+            val = getRawPosition() + positionOffset;
         }
+        return Signal.of(val, 0L);
     }
 
     @Override
-    public double getVelocity() {
-        return velocity.get() * (useRps ? 1 : 60) * (inverted ? -1 : 1)
-                * velocityConversionFactor;
+    public Signal<Double> getVelocity() {
+        return Signal.of(velocity.get() * (useRps ? 1 : 60) * (inverted ? -1 : 1)
+                * velocityConversionFactor, 0L);
     }
 
     //Let Mock to map these methods although they don't exist in the original class
@@ -199,8 +202,8 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     }
 
     @Override
-    public double getVoltage() {
-        return voltage.get();
+    public Signal<Double> getVoltage() {
+        return Signal.of(voltage != null ? voltage.get() : 0.0, 0L);
     }
 
 }

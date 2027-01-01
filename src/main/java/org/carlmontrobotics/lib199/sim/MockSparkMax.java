@@ -5,14 +5,15 @@ import org.carlmontrobotics.lib199.REVLibErrorAnswer;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
+import org.wpilib.hardware.bus.CANPort;
 
 public class MockSparkMax extends MockSparkBase {
 
-    public MockSparkMax(int port, MotorType type, NEOType neoType) {
-        super(port, type, "CANSparkMax", 42, neoType);
+    public MockSparkMax(CANPort canPort, int port, MotorType type, NEOType neoType) {
+        super(canPort, port, type, "CANSparkMax", 42, neoType);
     }
 
-    public static SparkMax createMockSparkMax(int portPWM, MotorType type, NEOType neoType) {
-        return Mocks.createMock(SparkMax.class, new MockSparkMax(portPWM, type, neoType), new REVLibErrorAnswer());
+    public static SparkMax createMockSparkMax(CANPort canPort, int port, MotorType type, NEOType neoType) {
+        return Mocks.createMock(SparkMax.class, new MockSparkMax(canPort, port, type, neoType), new REVLibErrorAnswer());
     }
 }

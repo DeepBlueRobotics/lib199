@@ -29,7 +29,7 @@ abstract class MockPhoenixController implements AutoCloseable, DoubleConsumer {
     }
 
     public void set(double speed) {
-        motorPWM.set((getInverted() ? -1.0 : 1.0) * speed);
+        motorPWM.setThrottle((getInverted() ? -1.0 : 1.0) * speed);
         if (followMap.containsKey(getDeviceID())) {
             // For CTRE controllers, the follower receives the pre-leader-inversion speed and depends on the inversion state from setInverted
             // For following inversion semantics see the "Motor Inversion Testing Results" section of the "Programming Resources/Documentation" document in the the team drive
@@ -38,7 +38,7 @@ abstract class MockPhoenixController implements AutoCloseable, DoubleConsumer {
     }
 
     public double get() {
-        return motorPWM.get();
+        return motorPWM.getThrottle();
     }
 
     public void follow(IMotorController leader) {

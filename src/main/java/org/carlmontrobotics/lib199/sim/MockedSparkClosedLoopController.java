@@ -209,7 +209,7 @@ public class MockedSparkClosedLoopController {
         if(leader != null) {
             // For spark maxes, the follower receives the post-leader-inversion speed and does not depend on the inversion state from setInverted
             // For following inversion semantics see the "Motor Inversion Testing Results" section of the "Programming Resources/Documentation" document in the the team drive
-            return (invertLeader ? -1 : 1) * leader.get();
+            return (invertLeader ? -1 : 1) * leader.getThrottle();
         }
 
         double output = 0;
@@ -415,11 +415,11 @@ public class MockedSparkClosedLoopController {
                 feedbackDevice = new FeedbackDevice() {
                     @Override
                     public double getPosition() {
-                        return encoder.getPosition();
+                        return encoder.getPosition().get();
                     }
 
                     public double getVelocity() {
-                        return encoder.getVelocity();
+                        return encoder.getVelocity().get();
                     }
                 };
             } else if (sensor instanceof SparkMaxAlternateEncoder) {
@@ -427,11 +427,11 @@ public class MockedSparkClosedLoopController {
                 feedbackDevice = new FeedbackDevice() {
                     @Override
                     public double getPosition() {
-                        return encoder.getPosition();
+                        return encoder.getPosition().get();
                     }
 
                     public double getVelocity() {
-                        return encoder.getVelocity();
+                        return encoder.getVelocity().get();
                     }
                 };
             } else if (sensor instanceof SparkAnalogSensor) {
@@ -439,11 +439,11 @@ public class MockedSparkClosedLoopController {
                 feedbackDevice = new FeedbackDevice() {
                     @Override
                     public double getPosition() {
-                        return encoder.getPosition();
+                        return encoder.getPosition().get();
                     }
 
                     public double getVelocity() {
-                        return encoder.getVelocity();
+                        return encoder.getVelocity().get();
                     }
                 };
             } else if (sensor instanceof SparkAbsoluteEncoder) {
@@ -451,11 +451,11 @@ public class MockedSparkClosedLoopController {
                 feedbackDevice = new FeedbackDevice() {
                     @Override
                     public double getPosition() {
-                        return encoder.getPosition();
+                        return encoder.getPosition().get();
                     }
 
                     public double getVelocity() {
-                        return encoder.getVelocity();
+                        return encoder.getVelocity().get();
                     }
                 };
             } else {
@@ -463,11 +463,11 @@ public class MockedSparkClosedLoopController {
                 feedbackDevice = new FeedbackDevice() {
                     @Override
                     public double getPosition() {
-                        return encoder.getPosition();
+                        return encoder.getPosition().get();
                     }
 
                     public double getVelocity() {
-                        return encoder.getVelocity();
+                        return encoder.getVelocity().get();
                     }
                 };
             }

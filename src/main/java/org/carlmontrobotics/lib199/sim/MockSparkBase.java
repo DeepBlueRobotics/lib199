@@ -17,9 +17,11 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkMaxAlternateEncoder;
 import com.revrobotics.spark.SparkSim;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.util.Signal;
 import org.wpilib.hardware.hal.SimDevice;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.hardware.motor.MotorController;
+import org.wpilib.hardware.bus.CANPort;
 import org.carlmontrobotics.lib199.Lib199Subsystem;
 import org.carlmontrobotics.lib199.Mocks;
 import org.carlmontrobotics.lib199.REVLibErrorAnswer;
@@ -68,19 +70,19 @@ public class MockSparkBase extends MockedMotorBase {
      * @param countsPerRev the number of counts per revolution of this controller's built-in encoder.
      * @param neoType the type of NEO motor
      */
-    public MockSparkBase(int port, MotorType type, String name, int countsPerRev, NEOType neoType) {
+    public MockSparkBase(CANPort canPort, int port, MotorType type, String name, int countsPerRev, NEOType neoType) {
         super(name, port);
         this.type = type;
         this.name = name;
 
         if (neoType == NEOType.VORTEX){ //only vortex uses sparkflex
-            this.motor = new SparkFlex(port,type);
+            this.motor = new SparkFlex(canPort,port,type);
             this.spark = new SparkSim(
                 this.motor,
                 neoType.dcMotor
             );
         } else { //WARNING can't initialize a sparkbase without an actual spark...
-            this.motor = new SparkMax(port,type);
+            this.motor = new SparkMax(canPort,port,type);
             this.spark = new SparkSim(
                 this.motor,
                 neoType.dcMotor
@@ -124,7 +126,7 @@ public class MockSparkBase extends MockedMotorBase {
     }
 
     @Override
-    public void set(double speed) {
+    public void setThrottle(double speed) {
         speed *= voltageCompensationNominalVoltage / defaultNominalVoltage;
         pidControllerImpl.setDutyCycle(speed);
     }
@@ -207,14 +209,14 @@ public class MockSparkBase extends MockedMotorBase {
         return pidController;
     }
 
-    public double getAppliedOutput() {
+    public Signal<Double> getAppliedOutput() {
         // MockedMotorBase returns speed before rate limiting.
         // The current output is the speed after rate limiting.
-        return (isInverted ? -1.0 : 1.0) * speed.get();
+        return Signal.of((isInverted ? -1.0 : 1.0) * speed.get(), 0L);
     }
 
-    public double getBusVoltage() {
-        return defaultNominalVoltage;
+    public Signal<Double> getBusVoltage() {
+        return Signal.of(defaultNominalVoltage, 0L);
     }
 
     @Override
@@ -312,14 +314,14 @@ public class MockSparkBase extends MockedMotorBase {
         return REVLibError.kOk;
     }
 
-    public double getOutputCurrent() {
-        return getCurrentDraw();
+    public Signal<Double> getOutputCurrent() {
+        return Signal.of(getCurrentDraw(), 0L);
     }
 
     @Override
     public void disable() {
         // SparkBase sets the motor speed to zero rather than actually disabling the motor
-        set(0);
+        setThrottle(0);
     }
 
 }

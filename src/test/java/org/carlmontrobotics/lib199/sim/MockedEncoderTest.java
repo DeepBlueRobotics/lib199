@@ -68,11 +68,11 @@ public class MockedEncoderTest {
     private void testPosition(double position, RelativeEncoder enc, double conversionFactor, SimDouble positionSim) {
         // This test fails with a delta of 0.01
         assertEquals(REVLibError.kOk, enc.setPosition(position));
-        assertEquals(position, enc.getPosition(), 0.02);
+        assertEquals(position, enc.getPosition().get(), 0.02);
         assertEquals(REVLibError.kOk, enc.setPosition(0));
-        assertEquals(0, enc.getPosition(), 0.02);
+        assertEquals(0, enc.getPosition().get(), 0.02);
         positionSim.set(position / ((MockedEncoder) enc).getPositionConversionFactor() + positionSim.get());
-        assertEquals(position, enc.getPosition(), 0.02);
+        assertEquals(position, enc.getPosition().get(), 0.02);
     }
 
     private boolean simDeviceExists(String deviceName) {
