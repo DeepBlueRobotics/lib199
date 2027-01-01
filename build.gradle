@@ -153,3 +153,10 @@ javadoc {
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
 }
+sourceSets {
+    main {
+        java {
+            exclude 'org/carlmontrobotics/lib199/sim/MockedPlayingWithFusionTimeOfFlight.java'
+        }
+    }
+}

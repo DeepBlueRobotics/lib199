@@ -2,8 +2,6 @@ package org.carlmontrobotics.lib199;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockingDetails; 
 
 import org.carlmontrobotics.lib199.testUtils.ErrStreamTest;

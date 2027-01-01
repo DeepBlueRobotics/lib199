@@ -6,15 +6,12 @@ import static org.junit.Assert.assertTrue;
 
 import com.ctre.phoenix.ErrorCode;
 import com.revrobotics.REVLibError;
-import com.revrobotics.sim.SparkSimFaultManager;
+//import com.revrobotics.sim.SparkSimFaultManager; TODO: SparkSimFaultManager is not in REVLib 2027 beta
 import com.revrobotics.spark.SparkBase.Faults;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.util.Signal;
 
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunable;
-import org.wpilib.tunable.Selectable;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.carlmontrobotics.lib199.testUtils.ErrStreamTest;
 import org.junit.Test;
@@ -115,8 +112,8 @@ public class MotorErrorsTest extends ErrStreamTest {
     public void testFaultReporting() {
         Faults sensorFault = new Faults(4);
         SparkMax sensorFaultSparkMax = MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 1, MotorConfig.NEO);
-        SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(sensorFaultSparkMax);
-        sparkSimFaultManager.setFaults(sensorFault);
+        // SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(sensorFaultSparkMax);
+        // sparkSimFaultManager.setFaults(sensorFault);
         errStream.reset();
         MotorErrors.checkSparkErrors(sensorFaultSparkMax);
         assertNotEquals(0, errStream.toByteArray().length);
@@ -129,8 +126,8 @@ public class MotorErrorsTest extends ErrStreamTest {
     public void testStickyFaultReporting() {
         Faults sensorFault = new Faults(4);
         SparkMax stickySensorFaultSparkMax =  MotorControllerFactory.createSparkMax(CANPort.CAN_S0, 1, MotorConfig.NEO);
-        SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(stickySensorFaultSparkMax);
-        sparkSimFaultManager.setStickyFaults(sensorFault);
+        // SparkSimFaultManager sparkSimFaultManager = new SparkSimFaultManager(stickySensorFaultSparkMax);
+        // sparkSimFaultManager.setStickyFaults(sensorFault);
         errStream.reset();
         MotorErrors.checkSparkErrors(stickySensorFaultSparkMax);
         assertNotEquals(0, errStream.toByteArray().length);

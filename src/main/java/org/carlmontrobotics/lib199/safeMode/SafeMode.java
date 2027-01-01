@@ -19,6 +19,7 @@ import org.wpilib.networktables.BooleanSubscriber;
 import org.wpilib.networktables.BooleanTopic;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.POVDirection;
 /**
  * A class that keeps track of safe-mode state and provides functions to access common safe-mode features
  *
@@ -207,7 +208,7 @@ public class SafeMode {
     private static final Map<Integer, Set<Integer>> safeDisabledButtons = new ConcurrentHashMap<>();
     private static final Map<Integer, Set<Integer>> safeDisabledAxes = new ConcurrentHashMap<>();
     private static final Map<Integer, Map<Integer, Double>> safeScaledAxes = new ConcurrentHashMap<>();
-    private static final Map<Integer, Map<Integer, Set<Integer>>> safeDisabledPOVs = new ConcurrentHashMap<>();
+    private static final Map<Integer, Map<Integer, Set<POVDirection>>> safeDisabledPOVs = new ConcurrentHashMap<>();
 
     /**
      * Creates a {@link GenericHID} which alters its outputs while safe-mode is enabled bassed on an underlying {@link GenericHID} implementation.
@@ -305,10 +306,10 @@ public class SafeMode {
      * This is equivalent to calling {@code disablePOV(joystickPort, 0, angle)}.
      *
      * @param joystickPort The port of the joystick
-     * @param angle The angle of the POV to disable
+     * @param povDirection The direction of the POV to disable
      */
-    public static void disablePOV(int joystickPort, int angle) {
-        disablePOV(joystickPort, 0, angle);
+    public static void disablePOV(int joystickPort, POVDirection povDirection) {
+        disablePOV(joystickPort, 0, povDirection);
     }
 
     /**
@@ -317,10 +318,10 @@ public class SafeMode {
      * This is equivalent to calling {@code disablePOV(joystick, 0, angle)}.
      *
      * @param joystick The joystick to disable the POV on
-     * @param angle The angle of the POV to disable
+     * @param povDirection The direction of the POV to disable
      */
-    public static void disablePOV(GenericHID joystick, int angle) {
-        disablePOV(joystick.getPort(), angle);
+    public static void disablePOV(GenericHID joystick, POVDirection povDirection) {
+        disablePOV(joystick.getPort(), 0, povDirection);
     }
 
     /**
@@ -328,12 +329,12 @@ public class SafeMode {
      *
      * @param joystickPort The port of the joystick
      * @param pov The POV on the joystick
-     * @param angle The angle of the POV to disable
+     * @param povDirection The direction of the POV to disable
      */
-    public static void disablePOV(int joystickPort, int pov, int angle) {
+    public static void disablePOV(int joystickPort, int pov, POVDirection povDirection) {
         safeDisabledPOVs.putIfAbsent(joystickPort, new ConcurrentHashMap<>());
-        safeDisabledPOVs.get(joystickPort).putIfAbsent(angle, createEmptyThreadSafeSet());
-        safeDisabledPOVs.get(joystickPort).get(angle).add(angle);
+        safeDisabledPOVs.get(joystickPort).putIfAbsent(pov, createEmptyThreadSafeSet());
+        safeDisabledPOVs.get(joystickPort).get(pov).add(povDirection);
     }
 
     /**
@@ -341,10 +342,10 @@ public class SafeMode {
      *
      * @param joystick The joystick to disable the POV on
      * @param pov The POV on the joystick
-     * @param angle The angle of the POV to disable
+     * @param povDirection The direction of the POV to disable
      */
-    public static void disablePOV(GenericHID joystick, int pov, int angle) {
-        disablePOV(joystick.getPort(), pov, angle);
+    public static void disablePOV(GenericHID joystick, int pov, POVDirection povDirection) {
+        disablePOV(joystick.getPort(), pov, povDirection);
     }
 
     //#endregion

@@ -188,7 +188,7 @@ public class SwerveModule implements TelemetryLoggable {
     private double prevTurnVelocity = 0;
     public void periodic() {
         drivePeriodic();
-        // updateSmartDashboard();
+        updateTelemetry();
         turnPeriodic();
     }
 
@@ -352,12 +352,9 @@ public class SwerveModule implements TelemetryLoggable {
     }
 
     /**
-     * Updates SmartDashboard with information about this module.
-     *
-     * @deprecated Put this Sendable to SmartDashboard instead
+     * Updates Telemetry with information about this module.
      */
-    @Deprecated
-    public void updateSmartDashboard() {
+    public void updateTelemetry() {
         TunableDouble drivekSTunable = Tunables.addDouble(moduleString + " Drive kS", forwardSimpleMotorFF.getKs());
         double drivekS = drivekSTunable.get();
         TunableDouble drivekVTunable = Tunables.addDouble(moduleString + " Drive kV", forwardSimpleMotorFF.getKv());
