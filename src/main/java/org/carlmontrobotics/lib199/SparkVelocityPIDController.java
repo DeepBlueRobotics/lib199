@@ -3,30 +3,36 @@ package org.carlmontrobotics.lib199;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase;
-import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.ClosedLoopConfig;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.util.sendable.SendableRegistry;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 
-public class SparkVelocityPIDController implements Sendable {
 
-    @SuppressWarnings("unused")
+public class SparkVelocityPIDController implements TelemetryLoggable {
+
     private final SparkBase spark;
     private final SparkClosedLoopController pidController;
     private final RelativeEncoder encoder;
     private final String name;
+    private final String prefix;
     private double targetSpeed, tolerance;
     private double currentP, currentI, currentD, kS, kV;
 
+    /**
+     * Controls the velocity of a REV Spark motor controller using PID and feedforward.
+     */
     public SparkVelocityPIDController(String name, SparkBase spark, double defaultP, double defaultI, double defaultD, double kS, double kV, double targetSpeed, double tolerance) {
         this.spark = spark;
         this.pidController = spark.getClosedLoopController();
         this.encoder = spark.getEncoder();
         this.name = name;
+        this.prefix = "SparkVelocityPIDController/" + name + "/" + spark.getDeviceId();
         this.targetSpeed = targetSpeed;
         this.tolerance = tolerance;
 
@@ -42,8 +48,10 @@ public class SparkVelocityPIDController implements Sendable {
         this.kV = kV;
 
         pidController.setSetpoint(targetSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(targetSpeed));
+        initTunables();
+        TelemetryTable defaultTable = Telemetry.getTable(prefix);
+        Lib199Subsystem.registerPeriodic(() -> logTo(defaultTable));
 
-        SendableRegistry.addLW(this, "SparkVelocityPIDController", spark.getDeviceId());
     }
 
     public RelativeEncoder getEncoder() {
@@ -51,7 +59,7 @@ public class SparkVelocityPIDController implements Sendable {
     }
 
     public boolean isAtTargetSpeed() {
-        return encoder.getVelocity() > targetSpeed - tolerance;
+        return Math.abs(encoder.getVelocity().get() - targetSpeed) <= tolerance;
     }
 
     public String getName() {
@@ -85,25 +93,39 @@ public class SparkVelocityPIDController implements Sendable {
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setActuator(true);
-        builder.setSmartDashboardType("SparkVelocityPIDController");
-        builder.addDoubleProperty("P", () -> currentP, p -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().p(currentP = p));
-        });
-        builder.addDoubleProperty("I", () -> currentI, i -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().i(currentI = i));
-        });
-        builder.addDoubleProperty("D", () -> currentD, d -> {
-            instantClosedLoopConfig(new ClosedLoopConfig().d(currentD = d));
-        });
-        builder.addDoubleProperty("Target Speed", () -> targetSpeed, newSpeed -> {
-            if(newSpeed == targetSpeed) return;
-            pidController.setSetpoint(newSpeed, ControlType.kVelocity, ClosedLoopSlot.kSlot0, calculateFF(newSpeed));
-            targetSpeed = newSpeed;
-        });
-        builder.addDoubleProperty("Tolerance", () -> tolerance, newTolerance -> tolerance = newTolerance);
-        builder.addDoubleProperty("Current Speed", encoder::getVelocity, null);
+    public void logTo(TelemetryTable table) {
+        table.setType("SparkVelocityPIDController");
+        table.log("Current Speed", encoder.getVelocity());
+        table.log("Target Speed", targetSpeed);
+        table.log("Tolerance", tolerance);
     }
 
+    public void initTunables() {
+        Tunables.publishDouble(prefix + "/P",
+            () -> currentP,
+            p -> {
+                currentP = p;
+                instantClosedLoopConfig(new ClosedLoopConfig().p(p));
+        });
+        Tunables.publishDouble(prefix + "/I",
+            () -> currentI,
+            i -> {
+                currentI = i;
+                instantClosedLoopConfig(new ClosedLoopConfig().i(i));
+        });
+        Tunables.publishDouble(prefix + "/D",
+            () -> currentD,
+            d -> {
+                currentD = d;
+                instantClosedLoopConfig(new ClosedLoopConfig().d(d));
+        });
+
+        Tunables.publishDouble(prefix + "/Target Speed",
+        this::getTargetSpeed,
+        this::setTargetSpeed);
+
+        Tunables.publishDouble(prefix + "/Tolerance",
+        this::getTolerance,
+        this::setTolerance);
+    }
 }

@@ -20,10 +20,10 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.hal.SimEnum;
-import edu.wpi.first.hal.SimInt;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.hardware.hal.SimEnum;
+import org.wpilib.hardware.hal.SimInt;
+import org.wpilib.simulation.SimDeviceSim;
 
 public class MockedPlayingWithFusionTimeOfFlightTest {
 

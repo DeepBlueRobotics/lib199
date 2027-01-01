@@ -3,15 +3,17 @@ package org.carlmontrobotics.lib199.safeMode;
 import java.util.Map;
 import java.util.Set;
 
-import edu.wpi.first.wpilibj.GenericHID;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.POVDirection;
+
 
 /**
  * A wrapper for a {@link GenericHID} that implements safe-mode features.
  *
  * This class is designed for internal use via {@link org.carlmontrobotics.lib199.Mocks}.
  * As such it provides re-implementations for {@link GenericHID} methods without extending {@link GenericHID}
- * to allow for the extension of subclasses such as {@link edu.wpi.first.wpilibj.Joystick}, {@link edu.wpi.first.wpilibj.PS4Controller},
- * {@link edu.wpi.first.wpilibj.XboxController}, etc. To wrap a joystick, call {@link SafeMode#makeSafe(GenericHID)}.
+ * to allow for the extension of subclasses such as {@link org.wpilib.driverstation.Joystick}, {@link org.wpilib.driverstation.PS4Controller},
+ * {@link org.wpilib.driverstation.XboxController}, etc. To wrap a joystick, call {@link SafeMode#makeSafe(GenericHID)}.
  */
 public class SafeJoystick {
 
@@ -23,7 +25,7 @@ public class SafeJoystick {
     private final Set<Integer> safeDisabledButtons;
     private final Set<Integer> safeDisabledAxes;
     private final Map<Integer, Double> safeScaledAxes;
-    private final Map<Integer, Set<Integer>> safeDisabledPOV;
+    private final Map<Integer, Set<POVDirection>> safeDisabledPOV;
 
     /**
      * Creates a new SafeJoystick
@@ -34,7 +36,8 @@ public class SafeJoystick {
      * @param safeScaledAxes The axes that should be scaled in safe-mode (key: axis, value: scale factor)
      * @param safeDisabledPOV The POVs that should be disabled in safe-mode (key: POV, value: set of disabled values)
      */
-    public SafeJoystick(GenericHID unsafeJoystick, Set<Integer> safeDisabledButtons, Set<Integer> safeDisabledAxes, Map<Integer, Double> safeScaledAxes, Map<Integer, Set<Integer>> safeDisabledPOV) {
+    
+    public SafeJoystick(GenericHID unsafeJoystick, Set<Integer> safeDisabledButtons, Set<Integer> safeDisabledAxes, Map<Integer, Double> safeScaledAxes, Map<Integer, Set<POVDirection>> safeDisabledPOV) {
         this.unsafeJoystick = unsafeJoystick;
         this.safeDisabledButtons = safeDisabledButtons;
         this.safeDisabledAxes = safeDisabledAxes;
@@ -108,12 +111,12 @@ public class SafeJoystick {
      * @param pov The POV to read
      * @return The value of the POV
      */
-    public int getPOV(int pov) {
-        if (SafeMode.isEnabled() && safeDisabledPOV.containsKey(pov) && safeDisabledPOV.get(pov).contains(unsafeJoystick.getPOV(pov))) {
-            return -1;
+    public POVDirection getPOV(int pov) {
+        POVDirection dir = unsafeJoystick.getPOV(pov);
+        if (SafeMode.isEnabled() && safeDisabledPOV.containsKey(pov) && safeDisabledPOV.get(pov).contains(dir)) {
+            return POVDirection.CENTER;
         } else {
-            return unsafeJoystick.getPOV(pov);
+            return dir;
         }
     }
-
 }

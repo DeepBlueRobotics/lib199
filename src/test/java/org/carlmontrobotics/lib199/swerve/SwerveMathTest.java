@@ -7,33 +7,33 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import edu.wpi.first.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 
 public class SwerveMathTest {
 
     @Test
     public void testCalculateSwerve() {
         {
-            SwerveModuleState[] states = SwerveMath.calculateSwerve(0, 0, 0, 0, 0);
+            SwerveModuleVelocity[] states = SwerveMath.calculateSwerve(0, 0, 0, 0, 0);
             assertEquals(4, states.length);
             for(int i = 0; i < states.length; i++) {
-                assertTrue(Double.isNaN(states[i].speedMetersPerSecond));
+                assertTrue(Double.isNaN(states[i].velocity));
                 assertTrue(Double.isNaN(states[i].angle.getRadians()));
             }
         }
         {
-            SwerveModuleState[] states = SwerveMath.calculateSwerve(0, 0, 0, 45, 0, 0);
+            SwerveModuleVelocity[] states = SwerveMath.calculateSwerve(0, 0, 0, 45, 0, 0);
             assertEquals(4, states.length);
             for(int i = 0; i < states.length; i++) {
-                assertTrue(Double.isNaN(states[i].speedMetersPerSecond));
+                assertTrue(Double.isNaN(states[i].velocity));
                 assertTrue(Double.isNaN(states[i].angle.getRadians()));
             }
         }
         {
-            SwerveModuleState[] states = SwerveMath.calculateSwerve(0, 0, 0, 90, 0, 0);
+            SwerveModuleVelocity[] states = SwerveMath.calculateSwerve(0, 0, 0, 90, 0, 0);
             assertEquals(4, states.length);
             for(int i = 0; i < states.length; i++) {
-                assertTrue(Double.isNaN(states[i].speedMetersPerSecond));
+                assertTrue(Double.isNaN(states[i].velocity));
                 assertTrue(Double.isNaN(states[i].angle.getRadians()));
             }
         }
@@ -50,23 +50,23 @@ public class SwerveMathTest {
     }
 
     private void assertTestCalculateSwerve(double forward, double strafe, double rotation, double length, double width, double... expected) {
-        SwerveModuleState[] states = SwerveMath.calculateSwerve(forward, strafe, rotation, length, width);
-        SwerveModuleState[] headingStates0 = SwerveMath.calculateSwerve(forward, strafe, rotation, 0, length, width);
+        SwerveModuleVelocity[] states = SwerveMath.calculateSwerve(forward, strafe, rotation, length, width);
+        SwerveModuleVelocity[] headingStates0 = SwerveMath.calculateSwerve(forward, strafe, rotation, 0, length, width);
         double forward45 = forward * Math.cos(Math.toRadians(-45)) + strafe * Math.sin(Math.toRadians(-45));
         double strafe45 = strafe * Math.cos(Math.toRadians(-45)) - forward * Math.sin(Math.toRadians(-45));
-        SwerveModuleState[] headingStates45 = SwerveMath.calculateSwerve(forward45, strafe45, rotation, Math.toRadians(45), length, width);
+        SwerveModuleVelocity[] headingStates45 = SwerveMath.calculateSwerve(forward45, strafe45, rotation, Math.toRadians(45), length, width);
         double forward90 = forward * Math.cos(Math.toRadians(-90)) + strafe * Math.sin(Math.toRadians(-90));
         double strafe90 = strafe * Math.cos(Math.toRadians(-90)) - forward * Math.sin(Math.toRadians(-90));
-        SwerveModuleState[] headingStates90 = SwerveMath.calculateSwerve(forward90, strafe90, rotation, Math.toRadians(90), length, width);
+        SwerveModuleVelocity[] headingStates90 = SwerveMath.calculateSwerve(forward90, strafe90, rotation, Math.toRadians(90), length, width);
         assertEquals(4, states.length);
         assertEquals(4, headingStates0.length);
         assertEquals(4, headingStates45.length);
         assertEquals(4, headingStates90.length);
         for(int i = 0; i < states.length; i++) {
-            assertEquals(expected[i*2], states[i].speedMetersPerSecond, 0.01);
-            assertEquals(expected[i*2], headingStates0[i].speedMetersPerSecond, 0.01);
-            assertEquals(expected[i*2], headingStates45[i].speedMetersPerSecond, 0.01);
-            assertEquals(expected[i*2], headingStates90[i].speedMetersPerSecond, 0.01);
+            assertEquals(expected[i*2], states[i].velocity, 0.01);
+            assertEquals(expected[i*2], headingStates0[i].velocity, 0.01);
+            assertEquals(expected[i*2], headingStates45[i].velocity, 0.01);
+            assertEquals(expected[i*2], headingStates90[i].velocity, 0.01);
 
             double degExpected = expected[i*2+1];
             degExpected %= 180;

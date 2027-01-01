@@ -1,11 +1,11 @@
 package org.carlmontrobotics.lib199.sim;
 
-import edu.wpi.first.hal.SimBoolean;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
+import org.wpilib.hardware.hal.SimBoolean;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.hardware.motor.MotorController;
 
 /**
  * Represents a base encoder class which can connect to a DeepBlueSim SimDeviceMotorMediator.
@@ -45,11 +45,11 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
     public MockedMotorBase(String type, int port) {
         device = SimDevice.create("CANMotor:" + type, port);
         this.port = port;
-        speed = device.createDouble("percentOutput", Direction.kOutput, 0.0);
-        neutralDeadband = device.createDouble("neutralDeadband", Direction.kOutput, 0.04);
-        brakeModeEnabled = device.createBoolean("brakeMode", Direction.kOutput, true);
-        currentDraw = device.createDouble("motorCurrent", Direction.kInput, 0.0);
-        busVoltage = device.createDouble("busVoltage", Direction.kInput, defaultNominalVoltage);
+        speed = device.createDouble("percentOutput", Direction.OUTPUT, 0.0);
+        neutralDeadband = device.createDouble("neutralDeadband", Direction.OUTPUT, 0.04);
+        brakeModeEnabled = device.createBoolean("brakeMode", Direction.OUTPUT, true);
+        currentDraw = device.createDouble("motorCurrent", Direction.INPUT, 0.0);
+        busVoltage = device.createDouble("busVoltage", Direction.INPUT, defaultNominalVoltage);
     }
 
     /**
@@ -176,7 +176,7 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
     public abstract double getRequestedSpeed();
 
     @Override
-    public double get() {
+    public double getThrottle() {
         return (isInverted ? -1.0 : 1.0) * requestedSpeedPercent;
     }
 
@@ -190,19 +190,17 @@ public abstract class MockedMotorBase implements AutoCloseable, MotorController,
         return isInverted;
     }
 
-    @Override
     public void disable() {
         disabled = true;
     }
 
-    @Override
     public void stopMotor() {
-        set(0);
+        setThrottle(0);
     }
 
     @Override
     public void setVoltage(double outputVolts) {
-        set(outputVolts / voltageCompensationNominalVoltage);
+        setThrottle(outputVolts / voltageCompensationNominalVoltage);
     }
 
     @Override

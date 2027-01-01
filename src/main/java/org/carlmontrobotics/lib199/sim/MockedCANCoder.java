@@ -4,12 +4,12 @@ import java.util.HashMap;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.sim.CANcoderSimState;
-import edu.wpi.first.hal.HALValue;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.hal.simulation.SimValueCallback;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.HALValue;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.hardware.hal.simulation.SimValueCallback;
+import org.wpilib.simulation.SimDeviceSim;
 
 public class MockedCANCoder {
 
@@ -24,7 +24,7 @@ public class MockedCANCoder {
     public MockedCANCoder(CANcoder canCoder) {
         port = canCoder.getDeviceID();
         device = SimDevice.create("CANDutyCycle:CANCoder", port);
-        position = device.createDouble("position", Direction.kInput, 0);
+        position = device.createDouble("position", Direction.INPUT, 0);
         sim = canCoder.getSimState();
         deviceSim = new SimDeviceSim("CANDutyCycle:CANCoder", port);
         deviceSim.registerValueChangedCallback(position, new SimValueCallback() {

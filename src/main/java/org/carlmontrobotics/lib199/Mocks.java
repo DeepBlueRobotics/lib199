@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 import org.mockito.MockSettings;
 import org.mockito.Mockito;
-import org.mockito.internal.stubbing.defaultanswers.ReturnsSmartNulls;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -44,7 +43,7 @@ public final class Mocks {
      * @see #createMock(Class, Object, Answer, Class...)
      */
     public static <T, U> T createMock(Class<T> classToMock, U implClass, boolean forwardUnknownCalls, Class<?>... interfaces) {
-        return createMock(classToMock, implClass, forwardUnknownCalls ? InvocationOnMock::callRealMethod : new ReturnsSmartNulls(), interfaces);
+        return createMock(classToMock, implClass, forwardUnknownCalls ? InvocationOnMock::callRealMethod : Mockito.RETURNS_SMART_NULLS, interfaces);
     }
 
     /**

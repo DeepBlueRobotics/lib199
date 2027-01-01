@@ -14,8 +14,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.Mockito;
 
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
-import edu.wpi.first.wpilibj.simulation.PWMSim;
+import org.wpilib.hardware.motor.MotorController;
+import org.wpilib.simulation.PWMSim;
 
 public abstract class MockPheonixControllerTest {
     

@@ -1,10 +1,10 @@
 {
-    "fileName": "playingwithfusion2026.json",
+    "fileName": "playingwithfusion2027-unofficial.json",
     "name": "PlayingWithFusion",
     "version": "2026.5.08",
+    "wpilibVersion": "2027.1-1",
     "uuid": "14b8ad04-24df-11ea-978f-2e728ce88125",
-    "frcYear": "2026",
-    "jsonUrl": "https://www.playingwithfusion.com/frc/playingwithfusion2026.json",
+    "jsonUrl": "",
     "mavenUrls": [
         "https://www.playingwithfusion.com/frc/maven/"
     ],

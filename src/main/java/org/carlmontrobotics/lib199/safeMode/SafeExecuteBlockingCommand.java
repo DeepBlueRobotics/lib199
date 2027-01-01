@@ -1,27 +1,39 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.WrapperCommand;
+import org.wpilib.command3.Command;
 
 /**
- * A command that only runs its {@link #execute()} method when safe-mode is enabled, and continues running as long as the underlying command is not finished.
- *
- * Keep in mind that this does not block calls to {@link #initialize()} or {@link #end(boolean)}, so it is not appropriate for wrapping commands such as {@link edu.wpi.first.wpilibj2.command.InstantCommand}.
- * It is intended for cases where the command should keep running such as a default command where {@link #isFinished()} must always return {@code false}
+ * A command that only runs when safe-mode is enabled, 
+ * and continues running as long as the underlying command is not finished.
+ * 
+ * @param command The command to wrap
+ * @return A blocking safe-mode {@link Command}
  */
-public class SafeExecuteBlockingCommand extends WrapperCommand {
+public final class SafeExecuteBlockingCommand {
 
     static {
         SafeMode.ensureInitialized();
     }
 
-    public SafeExecuteBlockingCommand(Command command) {
-        super(command);
-    }
+    private SafeExecuteBlockingCommand() {}
 
-    @Override
-    public void execute() {
-        if(SafeMode.isEnabled()) super.execute();
+    public static Command wrap(Command command) {
+        Command safeCommand = SafeCommand.wrap(command);
+        return Command.requiring(command.requirements())
+            .executing(coroutine -> {
+                while (true) {
+                    coroutine.waitUntil(SafeMode::isEnabled);
+                    if (!SafeMode.isEnabled()) {
+                        continue;
+                    }
+                    coroutine.await(safeCommand);
+                    if (SafeMode.isEnabled()) {
+                        return;
+                    }
+                    coroutine.yield();
+                }
+            })
+            .withPriority(command.priority())
+            .named("SafeExecuteBlocking(" + command.name() + ")");
     }
-
 }

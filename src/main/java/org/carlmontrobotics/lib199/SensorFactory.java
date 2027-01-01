@@ -3,13 +3,15 @@ package org.carlmontrobotics.lib199;
 import org.carlmontrobotics.lib199.sim.MockedCANCoder;
 import org.carlmontrobotics.lib199.sim.MockedPlayingWithFusionTimeOfFlight;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.playingwithfusion.TimeOfFlight;
 
-import edu.wpi.first.cameraserver.CameraServer;
-import edu.wpi.first.cscore.UsbCamera;
-import edu.wpi.first.cscore.VideoSource.ConnectionStrategy;
-import edu.wpi.first.wpilibj.RobotBase;
+import org.wpilib.vision.stream.CameraServer;
+import org.wpilib.vision.camera.UsbCamera;
+import org.wpilib.vision.camera.VideoSource.ConnectionStrategy;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * A class containing methods to create and configure sensors.
@@ -20,10 +22,11 @@ public class SensorFactory {
      * Creates a CANCoder object, linking it to the simulator if necessary
      *
      * @param port The CAN ID of the CANCoder
+     * @param canPort The CANPort to use for the CANCoder
      * @return The CANCoder object
      */
-    public static CANcoder createCANCoder(int port) {
-        CANcoder canCoder = new CANcoder(port);
+    public static CANcoder createCANCoder(int port, CANPort canPort) {
+        CANcoder canCoder = new CANcoder(port, new CANBus(canPort)); //this creates a canbus object to the corresponding canPort, note that this means we can't create a CANBus for anything except the systemcore
         if (RobotBase.isSimulation())
             new MockedCANCoder(canCoder);
         return canCoder;
@@ -39,8 +42,7 @@ public class SensorFactory {
      */
     public static UsbCamera configureCamera() {
         UsbCamera camera = CameraServer.startAutomaticCapture();
-        camera.setConnectionStrategy(ConnectionStrategy.kKeepOpen);
-        CameraServer.getServer().setSource(camera);
+        camera.setConnectionStrategy(ConnectionStrategy.KEEP_OPEN);
         return camera;
     }
 

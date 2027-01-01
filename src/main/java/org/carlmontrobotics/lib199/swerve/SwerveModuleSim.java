@@ -1,12 +1,13 @@
 package org.carlmontrobotics.lib199.swerve;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.simulation.SimDeviceSim;
+import org.wpilib.system.Timer;
 
 public class SwerveModuleSim {
     private SimDeviceSim driveMotorSim, driveEncoderSim, turnMotorSim, turnEncoderSim;
@@ -29,14 +30,14 @@ public class SwerveModuleSim {
                             int turnMotorPortNum, int turnEncoderPortNum, double turnGearing, double turnMoiKgM2) {
         driveMotorSim = new SimDeviceSim("CANMotor:CANSparkMax", drivePortNum);
         driveEncoderSim = new SimDeviceSim("CANEncoder:CANSparkMax", drivePortNum);
-        DCMotor dcmotor = DCMotor.getNEO(1);
-        drivePhysicsSim = new DCMotorSim(LinearSystemId.createDCMotorSystem(dcmotor, driveMoiKgM2, driveGearing),  dcmotor);//FIXME WHAT DO WE WANT THE MEASUREMENT STDDEVS TO BE? (LAST ARG)
+        DCMotor dcmotor = DCMotor.getNeo(1);
+        drivePhysicsSim = new DCMotorSim(Models.angularPositionFromPhysicalConstants(dcmotor, driveMoiKgM2, driveGearing),  dcmotor);//FIXME WHAT DO WE WANT THE MEASUREMENT STDDEVS TO BE? (LAST ARG)
         this.driveGearing = driveGearing;
 
         turnMotorSim = new SimDeviceSim("CANMotor:CANSparkMax", turnMotorPortNum);
         turnEncoderSim = new SimDeviceSim("CANDutyCycle:CANCoder", turnEncoderPortNum);
         turnPhysicsSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(dcmotor, turnMoiKgM2, turnGearing),
+            Models.angularPositionFromPhysicalConstants(dcmotor, turnMoiKgM2, turnGearing),
             dcmotor);
     }
 
@@ -45,16 +46,18 @@ public class SwerveModuleSim {
      * @param dtSecs seconds to step the simulation forward.
      */
     public void update(double dtSecs) {
-        drivePhysicsSim.setInputVoltage(DriverStation.isEnabled() ? driveMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
+        drivePhysicsSim.setInputVoltage(RobotState.isEnabled() ? driveMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
         drivePhysicsSim.update(dtSecs);
-        driveEncoderSim.getDouble("position").set(drivePhysicsSim.getAngularPositionRotations()*driveGearing);
-        driveEncoderSim.getDouble("velocity").set(drivePhysicsSim.getAngularVelocityRPM()/60.0*driveGearing);
+        double wheelRotations = UnitConversions.radiansToRotations(drivePhysicsSim.getAngularPosition());
+        double wheelRps = UnitConversions.radiansToRotations(drivePhysicsSim.getAngularVelocity());
+        driveEncoderSim.getDouble("position").set(wheelRotations * driveGearing);
+        driveEncoderSim.getDouble("velocity").set(wheelRps * driveGearing);
 
-        turnPhysicsSim.setInputVoltage(DriverStation.isEnabled() ? turnMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
+        turnPhysicsSim.setInputVoltage(RobotState.isEnabled() ? turnMotorSim.getDouble("percentOutput").get()*12.0 : 0.0);
         turnPhysicsSim.update(dtSecs);
-        // The -1.0 below is to account for the fact that the CANCoder is mounted such that turning the wheel CCW (as viewed from above) causes
-        // the encoder value to decrease. However the turnPhysicsSim's angular position will *increase* under those circumstances.
-        turnEncoderSim.getDouble("position").set(MathUtil.inputModulus(-1.0 * turnPhysicsSim.getAngularPositionRotations(), -0.5, 0.5));
+        // The CANCoder is mounted so its reading decreases as the module turns counterclockwise.
+        double turnRotations = UnitConversions.radiansToRotations(turnPhysicsSim.getAngularPosition());
+        turnEncoderSim.getDouble("position").set(MathUtil.inputModulus(-turnRotations, -0.5, 0.5));
     }
 
     /**

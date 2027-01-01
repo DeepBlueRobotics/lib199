@@ -1,35 +1,43 @@
 package org.carlmontrobotics.lib199.safeMode;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.WrapperCommand;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 
 /**
- * A command that only runs when safe-mode is disabled and returns {@code isFinished() = true} otherwise. If safe-mode is enabled, {@code end(true)} will be called.
+ * A command that only runs when safe-mode is disabled and finishes immediately otherwise.
+ * If safe-mode is enabled while running, the wrapped command will be canceled.
+ * 
+ * @param command The command to wrap
+ * @return An unsafe-mode-guarded {@link Command}
  */
-public class UnsafeCommand extends WrapperCommand {
+public final class UnsafeCommand {
 
     static {
         SafeMode.ensureInitialized();
     }
 
-    public UnsafeCommand(Command command) {
-        super(new EndBlockingCommand(command));
-    }
+    private UnsafeCommand() {}
 
-    @Override
-    public void initialize() {
-        if(!SafeMode.isEnabled()) super.initialize();
+    public static Command wrap(Command command) {
+        return Command.requiring(command.requirements())
+            .executing(coroutine -> {
+                if (SafeMode.isEnabled()) {
+                    return;
+                }
+                Scheduler scheduler = coroutine.scheduler();
+                Command self = scheduler.currentCommand();
+                Runnable cancelOnEnable = () -> scheduler.cancel(self);
+                SafeMode.onEnabled(cancelOnEnable);
+                try {
+                    if (SafeMode.isEnabled()) {
+                        return;
+                    }
+                    coroutine.await(command);
+                } finally {
+                    SafeMode.removeOnEnabled(cancelOnEnable);
+                }
+            })
+            .withPriority(command.priority())
+            .named("Unsafe(" + command.name() + ")");
     }
-
-    @Override
-    public void execute() {
-        if(!SafeMode.isEnabled()) super.execute();
-    }
-
-    @Override
-    public boolean isFinished() {
-        if(SafeMode.isEnabled()) end(true);
-        return SafeMode.isEnabled() || super.isFinished();
-    }
-
 }

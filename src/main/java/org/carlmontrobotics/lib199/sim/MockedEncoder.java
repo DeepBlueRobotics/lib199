@@ -4,12 +4,13 @@ import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.AnalogInput;
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
+import com.revrobotics.util.Signal;
 
-import edu.wpi.first.hal.SimBoolean;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.hal.SimDouble;
+import org.wpilib.hardware.hal.SimBoolean;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.hardware.hal.SimDouble;
 
 /**
  * Represents a base encoder class which can connect to a DeepBlueSim SimDeviceEncoderMediator.
@@ -65,17 +66,17 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     public MockedEncoder(SimDevice device, int countsPerRev, boolean analog,
             boolean absolute, boolean useRps) {
         this.device = device;
-        position = device.createDouble("position", Direction.kInput, 0); // Rotations
-        velocity = device.createDouble("velocity", Direction.kInput, 0); // Rotations per *second*
+        position = device.createDouble("position", Direction.INPUT, 0); // Rotations
+        velocity = device.createDouble("velocity", Direction.INPUT, 0); // Rotations per *second*
         if (analog) {
-            voltage = device.createDouble("voltage", Direction.kInput, 0);
+            voltage = device.createDouble("voltage", Direction.INPUT, 0);
         } else {
             voltage = null;
         }
         this.countsPerRev = countsPerRev;
         this.absolute = absolute;
         this.useRps = useRps;
-        init = device.createBoolean("init", Direction.kOutput, true);
+        init = device.createBoolean("init", Direction.OUTPUT, true);
     }
 
     @Override
@@ -114,18 +115,20 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     }
 
     @Override
-    public double getPosition() {
+    public Signal<Double> getPosition() {
+        double val;
         if (absolute) {
-            return MathUtil.inputModulus(getRawPosition() + positionOffset, 0, positionConversionFactor);
+            val = MathUtil.inputModulus(getRawPosition() + positionOffset, 0, positionConversionFactor);
         } else {
-            return getRawPosition() + positionOffset;
+            val = getRawPosition() + positionOffset;
         }
+        return Signal.of(val, 0L);
     }
 
     @Override
-    public double getVelocity() {
-        return velocity.get() * (useRps ? 1 : 60) * (inverted ? -1 : 1)
-                * velocityConversionFactor;
+    public Signal<Double> getVelocity() {
+        return Signal.of(velocity.get() * (useRps ? 1 : 60) * (inverted ? -1 : 1)
+                * velocityConversionFactor, 0L);
     }
 
     //Let Mock to map these methods although they don't exist in the original class
@@ -199,8 +202,8 @@ public class MockedEncoder implements AbsoluteEncoder, AnalogInput, AutoCloseabl
     }
 
     @Override
-    public double getVoltage() {
-        return voltage.get();
+    public Signal<Double> getVoltage() {
+        return Signal.of(voltage != null ? voltage.get() : 0.0, 0L);
     }
 
 }

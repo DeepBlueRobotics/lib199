@@ -16,7 +16,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.telemetry.Telemetry;
 
 public final class MotorErrors {
 
@@ -76,15 +76,15 @@ public final class MotorErrors {
     public static void checkSparkErrors(SparkBase spark) {
         //Purposely obviously impersonal to differentiate from actual computer generated errors
         // short faults = spark.getFaults();
-        Faults faults = spark.getFaults();
-        Faults stickyFaults = spark.getStickyFaults();
+        Faults faults = spark.getFaults().get();
+        Faults stickyFaults = spark.getStickyFaults().get();
         Faults prevFaults = flags.getOrDefault(spark, null);
         Faults prevStickyFaults = stickyFlags.getOrDefault(spark, null);
 
-        if (spark.hasActiveFault() && prevFaults!=null && prevFaults.rawBits != faults.rawBits) {
+        if (spark.hasActiveFault().get() && prevFaults!=null && prevFaults.rawBits != faults.rawBits) {
         System.err.println("Fault Errors! (spark id " + spark.getDeviceId() + "): [" + formatFaults(spark) + "], ooF!");
         }
-        if (spark.hasStickyFault() && prevStickyFaults!=null && prevStickyFaults.rawBits != stickyFaults.rawBits) {
+        if (spark.hasStickyFault().get() && prevStickyFaults!=null && prevStickyFaults.rawBits != stickyFaults.rawBits) {
         System.err.println("Sticky Faults! (spark id " + spark.getDeviceId() + "): [" + formatStickyFaults(spark) + "], Ouch!");
         }
         spark.clearFaults();
@@ -106,12 +106,12 @@ public final class MotorErrors {
     }
 
     private static String formatFaults(SparkBase spark) {
-        Faults f = spark.getFaults();
+        Faults f = spark.getFaults().get();
         return formatFaults(f);
     }
 
     private static String formatStickyFaults(SparkBase spark) {
-        Faults f = spark.getStickyFaults();
+        Faults f = spark.getStickyFaults().get();
         return formatFaults(f);
     }
 
@@ -130,7 +130,7 @@ public final class MotorErrors {
     public static boolean isSparkOverheated(SparkBase spark){
       int id = spark.getDeviceId();
       int motorMaxTemp = sparkTemperatureLimits.get(id);
-      return ( spark.getMotorTemperature() >= motorMaxTemp );
+      return ( spark.getMotorTemperature().get() >= motorMaxTemp );
     }
 
     public static void reportSparkTemp(SparkBase spark, int temperatureLimit) {
@@ -153,7 +153,7 @@ public final class MotorErrors {
     }
 
     private static void reportSparkTemp(int port, SparkBase spark) {
-        double temp = spark.getMotorTemperature();
+        double temp = spark.getMotorTemperature().get();
         double limit = sparkTemperatureLimits.get(port);
         int numTrips = overheatedSparks.get(port);
         String sparkType = "of unknown type";
@@ -162,7 +162,7 @@ public final class MotorErrors {
         } else if (spark instanceof SparkFlex) {
             sparkType = "Flex";
         }
-        SmartDashboard.putNumber(String.format("Port %d Spark %s Temp", port, sparkType), temp);
+        Telemetry.log(String.format("Port %d Spark %s Temp", port, sparkType), temp);
 
         if (numTrips < kOverheatTripCount) {
             if (temp > limit) {

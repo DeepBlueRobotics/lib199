@@ -9,8 +9,8 @@ import org.junit.runners.Parameterized;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.system.Timer;
+import org.wpilib.simulation.SimDeviceSim;
 import junit.framework.AssertionFailedError;
 
 @RunWith(Parameterized.class)

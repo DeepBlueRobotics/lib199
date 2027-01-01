@@ -5,14 +5,15 @@ import org.carlmontrobotics.lib199.REVLibErrorAnswer;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkFlex;
+import org.wpilib.hardware.bus.CANPort;
 
 public class MockSparkFlex extends MockSparkBase {
 
-    public MockSparkFlex(int port, MotorType type) {
-        super(port, type, "CANSparkFlex", 7168, NEOType.VORTEX);
+    public MockSparkFlex(CANPort canPort, int port, MotorType type) {
+        super(canPort, port, type, "CANSparkFlex", 7168, NEOType.VORTEX);
     }
 
-    public static SparkFlex createMockSparkFlex(int portPWM, MotorType type) {
-        return Mocks.createMock(SparkFlex.class, new MockSparkFlex(portPWM, type), new REVLibErrorAnswer());
+    public static SparkFlex createMockSparkFlex(CANPort canPort, int port, MotorType type) {
+        return Mocks.createMock(SparkFlex.class, new MockSparkFlex(canPort, port, type), new REVLibErrorAnswer());
     }
 }

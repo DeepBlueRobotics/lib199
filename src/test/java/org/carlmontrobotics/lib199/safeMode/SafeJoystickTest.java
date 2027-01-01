@@ -6,7 +6,12 @@ import org.carlmontrobotics.lib199.testUtils.TestRules;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import edu.wpi.first.wpilibj.GenericHID;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.POVDirection;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class SafeJoystickTest {
 
@@ -24,14 +29,14 @@ public class SafeJoystickTest {
         SafeMode.disableButton(1, 0);
         SafeMode.disableAxis(1, 0);
         SafeMode.scaleAxis(1, 1, 0.5);
-        SafeMode.disablePOV(1, 0);
-        SafeMode.disablePOV(1, 1, 0);
+        SafeMode.disablePOV(1, POVDirection.UP);
+        SafeMode.disablePOV(1, 1, POVDirection.UP);
 
         SafeMode.disableButton(2, 0);
         SafeMode.disableAxis(2, 0);
         SafeMode.scaleAxis(2, 1, 0.5);
-        SafeMode.disablePOV(2, 0);
-        SafeMode.disablePOV(2, 1, 0);
+        SafeMode.disablePOV(2, POVDirection.UP);
+        SafeMode.disablePOV(2, 1, POVDirection.UP);
 
         GenericHID safeJoystick2 = SafeMode.makeSafe(unsafeJoystick2);
 
@@ -46,8 +51,8 @@ public class SafeJoystickTest {
         assertEquals(1.0, normalJoystick.getRawAxis(0), 0.01);
         assertEquals(1.0, normalJoystick.getRawAxis(1), 0.01);
         assertEquals(1.0, normalJoystick.getRawAxis(2), 0.01);
-        assertEquals(0, normalJoystick.getPOV(0));
-        assertEquals(90, normalJoystick.getPOV(1));
+        assertEquals(POVDirection.UP, normalJoystick.getPOV(0));
+        assertEquals(POVDirection.RIGHT, normalJoystick.getPOV(1));
 
         assertTrue(safeJoystick1.getRawButton(0));
         assertTrue(safeJoystick1.getRawButtonPressed(0));
@@ -58,8 +63,8 @@ public class SafeJoystickTest {
         assertEquals(1.0, safeJoystick1.getRawAxis(0), 0.01);
         assertEquals(1.0, safeJoystick1.getRawAxis(1), 0.01);
         assertEquals(1.0, safeJoystick1.getRawAxis(2), 0.01);
-        assertEquals(0, safeJoystick1.getPOV(0));
-        assertEquals(90, safeJoystick1.getPOV(1));
+        assertEquals(POVDirection.UP, safeJoystick1.getPOV(0));
+        assertEquals(POVDirection.RIGHT, safeJoystick1.getPOV(1));
 
         assertTrue(safeJoystick2.getRawButton(0));
         assertTrue(safeJoystick2.getRawButtonPressed(0));
@@ -70,8 +75,8 @@ public class SafeJoystickTest {
         assertEquals(1.0, safeJoystick2.getRawAxis(0), 0.01);
         assertEquals(1.0, safeJoystick2.getRawAxis(1), 0.01);
         assertEquals(1.0, safeJoystick2.getRawAxis(2), 0.01);
-        assertEquals(0, safeJoystick2.getPOV(0));
-        assertEquals(90, safeJoystick2.getPOV(1));
+        assertEquals(POVDirection.UP, safeJoystick2.getPOV(0));
+        assertEquals(POVDirection.RIGHT, safeJoystick2.getPOV(1));
 
         SafeMode.enable();
 
@@ -84,8 +89,8 @@ public class SafeJoystickTest {
         assertEquals(1.0, normalJoystick.getRawAxis(0), 0.01);
         assertEquals(1.0, normalJoystick.getRawAxis(1), 0.01);
         assertEquals(1.0, normalJoystick.getRawAxis(2), 0.01);
-        assertEquals(0, normalJoystick.getPOV(0));
-        assertEquals(90, normalJoystick.getPOV(1));
+        assertEquals(POVDirection.UP, normalJoystick.getPOV(0));
+        assertEquals(POVDirection.RIGHT, normalJoystick.getPOV(1));
 
         assertFalse(safeJoystick1.getRawButton(0));
         assertFalse(safeJoystick1.getRawButtonPressed(0));
@@ -96,8 +101,8 @@ public class SafeJoystickTest {
         assertEquals(0.0, safeJoystick1.getRawAxis(0), 0.01);
         assertEquals(0.5, safeJoystick1.getRawAxis(1), 0.01);
         assertEquals(1.0, safeJoystick1.getRawAxis(2), 0.01);
-        assertEquals(-1, safeJoystick1.getPOV(0));
-        assertEquals(90, safeJoystick1.getPOV(1));
+        assertEquals(POVDirection.CENTER, safeJoystick1.getPOV(0));
+        assertEquals(POVDirection.RIGHT, safeJoystick1.getPOV(1));
 
         assertFalse(safeJoystick2.getRawButton(0));
         assertFalse(safeJoystick2.getRawButtonPressed(0));
@@ -108,33 +113,20 @@ public class SafeJoystickTest {
         assertEquals(0.0, safeJoystick2.getRawAxis(0), 0.01);
         assertEquals(0.5, safeJoystick2.getRawAxis(1), 0.01);
         assertEquals(1.0, safeJoystick2.getRawAxis(2), 0.01);
-        assertEquals(-1, safeJoystick2.getPOV(0));
-        assertEquals(90, safeJoystick2.getPOV(1));
+        assertEquals(POVDirection.CENTER, safeJoystick2.getPOV(0));
+        assertEquals(POVDirection.RIGHT, safeJoystick2.getPOV(1));
     }
 
     private static GenericHID createDummyJoystick(int port) {
-        return new GenericHID(port) {
-            public boolean getRawButton(int button) {
-                return true;
-            }
-
-            @Override
-            public boolean getRawButtonPressed(int button) {
-                return true;
-            }
-
-            @Override
-            public boolean getRawButtonReleased(int button) {
-                return true;
-            }
-
-            public double getRawAxis(int axis) {
-                return 1.0;
-            }
-
-            public int getPOV(int pov) {
-                return pov == 0 ? 0 : 90;
-            }
-        };
+        GenericHID hid = mock(GenericHID.class);
+        when(hid.getPort()).thenReturn(port);
+        when(hid.getRawButton(anyInt())).thenReturn(true);
+        when(hid.getRawButtonPressed(anyInt())).thenReturn(true);
+        when(hid.getRawButtonReleased(anyInt())).thenReturn(true);
+        when(hid.getRawAxis(anyInt())).thenReturn(1.0);
+        when(hid.getPOV(0)).thenReturn(POVDirection.UP);
+        when(hid.getPOV(1)).thenReturn(POVDirection.RIGHT);
+        return hid;
     }
+
 }

@@ -8,12 +8,12 @@ import com.playingwithfusion.TimeOfFlight.Status;
 import com.playingwithfusion.TimeOfFlight;
 import com.playingwithfusion.TimeOfFlight.RangingMode;
 
-import edu.wpi.first.hal.SimBoolean;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDevice.Direction;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.hal.SimEnum;
-import edu.wpi.first.hal.SimInt;
+import org.wpilib.hardware.hal.SimBoolean;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDevice.Direction;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.hardware.hal.SimEnum;
+import org.wpilib.hardware.hal.SimInt;
 
 public class MockedPlayingWithFusionTimeOfFlight implements AutoCloseable {
 
@@ -29,28 +29,28 @@ public class MockedPlayingWithFusionTimeOfFlight implements AutoCloseable {
     public MockedPlayingWithFusionTimeOfFlight(int portNumber) {
         port = portNumber;
         rangeDevice = SimDevice.create("CANAIn:PlayingWithFusionTimeOfFlight[%d]-rangeVoltsIsMM".formatted(port));
-        range = rangeDevice.createDouble("voltage", Direction.kInput, 0); // Millimeters
-        rangeSigma = rangeDevice.createDouble("rangeSigma", Direction.kInput, 1); // Millimeters
-        sampleTime = rangeDevice.createDouble("sampleTime", Direction.kBidir, 24); // Milliseconds
+        range = rangeDevice.createDouble("voltage", Direction.INPUT, 0); // Millimeters
+        rangeSigma = rangeDevice.createDouble("rangeSigma", Direction.INPUT, 1); // Millimeters
+        sampleTime = rangeDevice.createDouble("sampleTime", Direction.BIDIR, 24); // Milliseconds
 
         // Note: default ambientLightLevel of 0.005*16*16 Mcps is typical for office lighting per the vl5311x datasheet:
         // https://www.playingwithfusion.com/include/getfile.php?fileid=7073
         ambientLightLevelDevice = SimDevice.create("CANAIn:PlayingWithFusionTimeOfFlight[%d]-ambientLightLevelVoltsIsMcps".formatted(port));
-        ambientLightLevel = ambientLightLevelDevice.createDouble("voltage", Direction.kInput, 0.005*16*16);
+        ambientLightLevel = ambientLightLevelDevice.createDouble("voltage", Direction.INPUT, 0.005*16*16);
 
         String[] statusNames = Arrays.stream(Status.values()).map(Status::name).toArray(String[]::new);
-        status = rangeDevice.createEnum("status", Direction.kInput, statusNames, Status.Invalid.ordinal());
+        status = rangeDevice.createEnum("status", Direction.INPUT, statusNames, Status.Invalid.ordinal());
 
         String[] rangingModeNames = Arrays.stream(RangingMode.values()).map(RangingMode::name).toArray(String[]::new);
-        rangingMode = rangeDevice.createEnum("rangingMode", Direction.kInput, rangingModeNames, RangingMode.Short.ordinal());
+        rangingMode = rangeDevice.createEnum("rangingMode", Direction.INPUT, rangingModeNames, RangingMode.Short.ordinal());
 
-        roiLeft = rangeDevice.createInt("roiLeft", Direction.kOutput, 0);
-        roiTop = rangeDevice.createInt("roiTop", Direction.kOutput, 0);
-        roiRight = rangeDevice.createInt("roiRight", Direction.kOutput, 15);
-        roiBottom = rangeDevice.createInt("roiBottom", Direction.kOutput, 15);
+        roiLeft = rangeDevice.createInt("roiLeft", Direction.OUTPUT, 0);
+        roiTop = rangeDevice.createInt("roiTop", Direction.OUTPUT, 0);
+        roiRight = rangeDevice.createInt("roiRight", Direction.OUTPUT, 15);
+        roiBottom = rangeDevice.createInt("roiBottom", Direction.OUTPUT, 15);
 
-        rangeDeviceInit = rangeDevice.createBoolean("init", Direction.kOutput, true);
-        ambientLightLevelDeviceInit = ambientLightLevelDevice.createBoolean("init", Direction.kOutput, true);
+        rangeDeviceInit = rangeDevice.createBoolean("init", Direction.OUTPUT, true);
+        ambientLightLevelDeviceInit = ambientLightLevelDevice.createBoolean("init", Direction.OUTPUT, true);
     }
 
     public static TimeOfFlight createMock(int portNumber) {

@@ -9,9 +9,9 @@ import java.util.stream.Stream;
 
 import com.revrobotics.REVLibError;
 import com.revrobotics.RelativeEncoder;
-import edu.wpi.first.hal.SimDevice;
-import edu.wpi.first.hal.SimDouble;
-import edu.wpi.first.wpilibj.simulation.SimDeviceSim;
+import org.wpilib.hardware.hal.SimDevice;
+import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.simulation.SimDeviceSim;
 import org.carlmontrobotics.lib199.Mocks;
 import org.carlmontrobotics.lib199.REVLibErrorAnswer;
 import org.carlmontrobotics.lib199.testUtils.SafelyClosable;
@@ -68,11 +68,11 @@ public class MockedEncoderTest {
     private void testPosition(double position, RelativeEncoder enc, double conversionFactor, SimDouble positionSim) {
         // This test fails with a delta of 0.01
         assertEquals(REVLibError.kOk, enc.setPosition(position));
-        assertEquals(position, enc.getPosition(), 0.02);
+        assertEquals(position, enc.getPosition().get(), 0.02);
         assertEquals(REVLibError.kOk, enc.setPosition(0));
-        assertEquals(0, enc.getPosition(), 0.02);
+        assertEquals(0, enc.getPosition().get(), 0.02);
         positionSim.set(position / ((MockedEncoder) enc).getPositionConversionFactor() + positionSim.get());
-        assertEquals(position, enc.getPosition(), 0.02);
+        assertEquals(position, enc.getPosition().get(), 0.02);
     }
 
     private boolean simDeviceExists(String deviceName) {

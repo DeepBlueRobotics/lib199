@@ -4,12 +4,12 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.trajectory.constraint.TrajectoryConstraint.MinMax;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.trajectory.constraint.TrajectoryConstraint.MinMax;
 
 public class SwerveDriveVoltageConstraintTest {
 
@@ -28,7 +28,7 @@ public class SwerveDriveVoltageConstraintTest {
 
     @Test
     public void testMaxVelocity() {
-        assertEquals(Double.POSITIVE_INFINITY, constraint.getMaxVelocityMetersPerSecond(new Pose2d(), 1, 1), 0);
+        assertEquals(Double.POSITIVE_INFINITY, constraint.getMaxVelocity(new Pose2d(), 1, 1), 0);
     }
 
     @Test
@@ -62,7 +62,7 @@ public class SwerveDriveVoltageConstraintTest {
     }
 
     private void assertMinMaxAccelerationTest(double px, double py, double pt, double c, double v, double min, double max) {
-        assertMinMaxEquals(min, max, constraint.getMinMaxAccelerationMetersPerSecondSq(pose(px, py, pt), c, v));
+        assertMinMaxEquals(min, max, constraint.getMinMaxAcceleration(pose(px, py, pt), c, v));
     }
     
     private Pose2d pose(double x, double y, double deg) {
@@ -70,8 +70,8 @@ public class SwerveDriveVoltageConstraintTest {
     }
 
     private void assertMinMaxEquals(double min, double max, MinMax minMax) {
-        assertEquals(min, minMax.minAccelerationMetersPerSecondSq, 0.01);
-        assertEquals(max, minMax.maxAccelerationMetersPerSecondSq, 0.01);
+        assertEquals(min, minMax.minAcceleration, 0.01);
+        assertEquals(max, minMax.maxAcceleration, 0.01);
     }
 
 }

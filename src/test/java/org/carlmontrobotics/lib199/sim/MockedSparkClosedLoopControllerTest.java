@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import org.wpilib.hardware.bus.CANPort;
 import org.carlmontrobotics.lib199.sim.MockSparkBase.NEOType;
 import org.junit.Test;
 
@@ -15,7 +16,7 @@ public class MockedSparkClosedLoopControllerTest {
 
     @Test
     public void testResponses() {
-        MockSparkMax mockSparkMax = new MockSparkMax(0, MotorType.kBrushless, NEOType.NEO);
+        MockSparkMax mockSparkMax = new MockSparkMax(CANPort.CAN_S0, 0, MotorType.kBrushless, NEOType.NEO);
         MockedSparkClosedLoopController mock = new MockedSparkClosedLoopController(mockSparkMax);
         assertSlotValueUpdate(mock::setP, mock::setP, mock::getP, mock::getP);
         assertSlotValueUpdate(mock::setI, mock::setI, mock::getI, mock::getI);
